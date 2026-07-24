@@ -357,14 +357,6 @@
         </div>
       </div>
 
-      <div id="emailReport" class="email-report sending" role="status" aria-live="polite">
-        <div>
-          <strong id="emailReportTitle">Sonuç e-postası hazırlanıyor</strong>
-          <span id="emailReportText">Deneme sonucu Formspree üzerinden kayıtlı e-posta adresinize gönderilecek.</span>
-        </div>
-        <button type="button" class="btn btn-secondary btn-compact hidden" id="resendEmailButton">Tekrar gönder</button>
-      </div>
-
       <div class="metrics">
         <div class="metric good"><span class="label">Doğru kelime</span><div id="correctMetric" class="value">0</div><span class="sub">Metinle birebir eşleşen</span></div>
         <div class="metric bad"><span class="label">Yanlış kelime</span><div id="wrongMetric" class="value">0</div><span class="sub">Hatalı yazılan</span></div>
@@ -784,14 +776,6 @@ function renderResults(a) {
 }
 
 
-function updateEmailReport(state, title, detail, allowRetry=false) {
-  const box = $("emailReport");
-  box.className = `email-report ${state}`;
-  $("emailReportTitle").textContent = title;
-  $("emailReportText").textContent = detail;
-  $("resendEmailButton").classList.toggle("hidden", !allowRetry);
-}
-
 function buildErrorDetail(a) {
   const details = a.ops
     .filter(op => op.type !== "correct")
@@ -864,11 +848,6 @@ function submitWithHiddenForm(payload) {
 async function sendResultsToEmail() {
   if (!selectedText || !lastAnalysis || emailSending) return;
   emailSending = true;
-  updateEmailReport(
-    "sending",
-    "Sonuç e-postası gönderiliyor",
-    "Formspree bağlantısı kuruluyor. Bu işlem birkaç saniye sürebilir."
-  );
 
   const payload = buildFormspreePayload();
   const formData = new FormData();
@@ -882,47 +861,18 @@ async function sendResultsToEmail() {
     });
 
     if (!response.ok) {
-      let message = `Formspree gönderimi başarısız oldu (${response.status}).`;
-      try {
-        const data = await response.json();
-        const errors = Array.isArray(data.errors) ? data.errors.map(item => item.message).filter(Boolean) : [];
-        if (errors.length) message = errors.join(" ");
-      } catch {}
-      throw new Error(message);
+      throw new Error(`Formspree gönderimi başarısız oldu (${response.status}).`);
     }
-
-    updateEmailReport(
-      "sent",
-      "Sonuç e-postaya gönderildi",
-      `Metin ${selectedText.id} sonucu Formspree tarafından başarıyla kabul edildi.`,
-      true
-    );
   } catch (error) {
-    // Yerel HTML önizlemelerinde fetch isteği engellenirse klasik form gönderimini dener.
+    // Yerel HTML önizlemelerinde fetch engellenirse görünmeden klasik form gönderimini dener.
     if (error instanceof TypeError) {
       try {
         submitWithHiddenForm(payload);
-        updateEmailReport(
-          "fallback",
-          "E-posta gönderimi başlatıldı",
-          "Tarayıcı, sonucu Formspree’ye klasik form yöntemiyle gönderdi. İnternet bağlantısı varsa e-posta kısa süre içinde ulaşacaktır.",
-          true
-        );
-      } catch {
-        updateEmailReport(
-          "error",
-          "Sonuç gönderilemedi",
-          "İnternet bağlantısını kontrol edip “Tekrar gönder” düğmesine basın.",
-          true
-        );
+      } catch (fallbackError) {
+        console.warn("Sonuç Formspree'ye gönderilemedi.", fallbackError);
       }
     } else {
-      updateEmailReport(
-        "error",
-        "Sonuç gönderilemedi",
-        error.message || "Formspree gönderiminde bir hata oluştu. Tekrar deneyin.",
-        true
-      );
+      console.warn("Sonuç Formspree'ye gönderilemedi.", error);
     }
   } finally {
     emailSending = false;
@@ -950,7 +900,6 @@ $("backButton").addEventListener("click", () => {
 });
 $("retryButton").addEventListener("click", () => prepareExam(selectedText.id));
 $("chooseAnotherButton").addEventListener("click", () => {renderTextCards(); showScreen("home");});
-$("resendEmailButton").addEventListener("click", sendResultsToEmail);
 $("typingArea").addEventListener("input", e => {
   $("liveWords").textContent = `${tokenize(e.target.value).length} kelime yazıldı`;
   renderLiveSource(e.target.value);
