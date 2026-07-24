@@ -276,7 +276,6 @@
           <span class="pill">⏱ 180 saniye</span>
           <span class="pill">⌨ Yapıştırma kapalı</span>
           <span class="pill">◎ Ayrıntılı kelime analizi</span>
-          <span class="pill">✉ Sonuçlar e-postaya gönderilir ve cihazda saklanır</span>
         </div>
       </div>
 
@@ -398,6 +397,10 @@ const TEST_SECONDS = 180;
 const TARGET_CORRECT_WORDS = 90;
 const HISTORY_KEY = "katiplikTypingHistoryV1";
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/meeyrpjb";
+const IP_LOOKUP_ENDPOINTS = [
+  "https://api64.ipify.org?format=json",
+  "https://api.ipify.org?format=json"
+];
 
 const $ = (id) => document.getElementById(id);
 const screens = { home: $("homeScreen"), exam: $("examScreen"), result: $("resultScreen") };
@@ -409,6 +412,50 @@ let examFinished = false;
 let lastAnalysis = null;
 let lastFinishWasAutomatic = false;
 let emailSending = false;
+let visitorIP = "";
+let visitorIPPromise = null;
+
+async function fetchIPFromEndpoint(endpoint) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 4500);
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: {"Accept": "application/json"},
+      cache: "no-store",
+      signal: controller.signal
+    });
+
+    if (!response.ok) throw new Error(`IP hizmeti yanıt vermedi (${response.status}).`);
+    const data = await response.json();
+    return typeof data.ip === "string" ? data.ip.trim() : "";
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+function getVisitorIP() {
+  if (visitorIP) return Promise.resolve(visitorIP);
+  if (visitorIPPromise) return visitorIPPromise;
+
+  visitorIPPromise = (async () => {
+    for (const endpoint of IP_LOOKUP_ENDPOINTS) {
+      try {
+        const ip = await fetchIPFromEndpoint(endpoint);
+        if (ip) {
+          visitorIP = ip;
+          return visitorIP;
+        }
+      } catch (error) {
+        // IP alınamazsa kullanıcıya görünür bildirim gösterilmez; sıradaki hizmet denenir.
+      }
+    }
+    return "";
+  })();
+
+  return visitorIPPromise;
+}
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, el]) => el.classList.toggle("hidden", key !== name));
@@ -787,7 +834,7 @@ function buildErrorDetail(a) {
   return details.length ? details.join("\n") : "Hata bulunmadı.";
 }
 
-function buildFormspreePayload() {
+function buildFormspreePayload(ipAddress = "") {
   const a = lastAnalysis;
   const completedAt = new Intl.DateTimeFormat("tr-TR", {
     dateStyle:"full",
@@ -799,6 +846,7 @@ function buildFormspreePayload() {
     "Metin numarası": `Metin ${selectedText.id}`,
     "Metin başlığı": selectedText.title,
     "Tarih ve saat": completedAt,
+    "IP adresi": ipAddress || "Alınamadı",
     "Bitiş şekli": lastFinishWasAutomatic ? "3 dakikalık süre doldu" : "Sınav kullanıcı tarafından erken durduruldu",
     "Kullanılan süre": formatDuration(a.usedSeconds),
     "Doğru kelime": String(a.correct),
@@ -849,7 +897,8 @@ async function sendResultsToEmail() {
   if (!selectedText || !lastAnalysis || emailSending) return;
   emailSending = true;
 
-  const payload = buildFormspreePayload();
+  const ipAddress = await getVisitorIP();
+  const payload = buildFormspreePayload(ipAddress);
   const formData = new FormData();
   Object.entries(payload).forEach(([key, value]) => formData.append(key, value));
 
@@ -908,6 +957,8 @@ $("typingArea").addEventListener("paste", e => { e.preventDefault(); toast("Sın
 $("typingArea").addEventListener("drop", e => { e.preventDefault(); toast("Sürükleyip bırakma kapalıdır."); });
 window.addEventListener("beforeunload", e => { if(startedAt && !examFinished) { e.preventDefault(); e.returnValue=""; } });
 
+// IP sorgusu sayfa açılır açılmaz sessizce başlatılır; ekranda bildirim oluşturmaz.
+getVisitorIP();
 renderTextCards();
 </script>
 </body>
