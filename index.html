@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1e3a">
+  <title>Katiplik Yazma Pratiği</title>
+  <style>
+    :root {
+      --navy-950:#071426;
+      --navy-900:#0b1e3a;
+      --navy-800:#12325d;
+      --navy-700:#18477c;
+      --blue-600:#1d65b3;
+      --blue-500:#2d7dd2;
+      --blue-100:#dcecff;
+      --blue-50:#f2f7fd;
+      --ink:#142033;
+      --muted:#617086;
+      --line:#d9e2ef;
+      --surface:#ffffff;
+      --bg:#eef3f9;
+      --success:#16855b;
+      --success-bg:#e7f7f0;
+      --danger:#c83745;
+      --danger-bg:#fdecee;
+      --warning:#a96708;
+      --warning-bg:#fff3d8;
+      --violet:#7257c8;
+      --shadow:0 18px 50px rgba(7,20,38,.11);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(45,125,210,.16), transparent 32rem),
+        var(--bg);
+    }
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,input:focus-visible,textarea:focus-visible{
+      outline:3px solid rgba(45,125,210,.35);
+      outline-offset:2px;
+    }
+    .hidden{display:none!important}
+    .app-shell{min-height:100vh}
+    .topbar{
+      height:72px;
+      padding:0 clamp(18px,4vw,64px);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:rgba(7,20,38,.96);
+      color:white;
+      border-bottom:1px solid rgba(255,255,255,.09);
+      position:sticky;
+      top:0;
+      z-index:50;
+      backdrop-filter:blur(12px);
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em}
+    .brand-mark{
+      width:40px;height:40px;border-radius:12px;
+      display:grid;place-items:center;
+      background:linear-gradient(145deg,#2d7dd2,#16487e);
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+    }
+    .brand-mark svg{width:25px;height:25px}
+    .top-note{font-size:13px;color:rgba(255,255,255,.68)}
+    main{width:min(1240px,calc(100% - 32px));margin:0 auto;padding:34px 0 54px}
+    .hero{
+      padding:clamp(26px,5vw,58px);
+      border-radius:26px;
+      background:
+        linear-gradient(120deg,rgba(255,255,255,.98),rgba(242,247,253,.96)),
+        var(--surface);
+      border:1px solid rgba(24,71,124,.1);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .hero:after{
+      content:"";position:absolute;right:-70px;top:-100px;width:300px;height:300px;border-radius:50%;
+      border:45px solid rgba(45,125,210,.07);
+    }
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--blue-600);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+    h1,h2,h3,p{margin-top:0}
+    .hero h1{font-size:clamp(34px,5.5vw,62px);line-height:1.03;letter-spacing:-.055em;margin:16px 0 16px;max-width:820px}
+    .hero p{font-size:clamp(16px,2vw,19px);line-height:1.7;color:var(--muted);max-width:760px;margin-bottom:24px}
+    .hero-stats{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
+    .pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 13px;background:var(--blue-50);border:1px solid var(--line);font-weight:750;font-size:13px;color:var(--navy-800)}
+    .section-head{margin:38px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+    .section-head h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.035em;margin-bottom:7px}
+    .section-head p{color:var(--muted);margin:0}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    .search-wrap{position:relative;min-width:min(340px,100%)}
+    .search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;color:var(--muted)}
+    .search-wrap input{width:100%;height:46px;border:1px solid var(--line);background:white;border-radius:13px;padding:0 14px 0 43px;color:var(--ink);box-shadow:0 5px 20px rgba(7,20,38,.04)}
+    .btn{border:0;border-radius:13px;padding:12px 17px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:.18s ease;white-space:nowrap}
+    .btn:hover{transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(145deg,var(--blue-500),var(--navy-700));color:white;box-shadow:0 9px 24px rgba(29,101,179,.23)}
+    .btn-secondary{background:white;color:var(--navy-800);border:1px solid var(--line)}
+    .btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(200,55,69,.18)}
+    .text-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .text-card{
+      background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+      min-height:230px;display:flex;flex-direction:column;box-shadow:0 8px 25px rgba(7,20,38,.045);transition:.18s ease;
+    }
+    .text-card:hover{transform:translateY(-3px);border-color:#b7cbe3;box-shadow:0 14px 32px rgba(7,20,38,.09)}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .number-badge{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--navy-900);color:white;font-weight:900}
+    .word-count{font-size:12px;color:var(--muted);font-weight:750;background:var(--blue-50);padding:7px 9px;border-radius:9px}
+    .text-card h3{font-size:19px;letter-spacing:-.02em;margin-bottom:9px}
+    .text-card p{font-size:14px;line-height:1.6;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .card-foot{margin-top:auto;padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .best-score{font-size:12px;color:var(--muted)}
+    .best-score strong{color:var(--success)}
+    .empty-state{padding:42px;text-align:center;background:white;border:1px dashed #b8c8db;border-radius:18px;color:var(--muted)}
+
+    /* Exam */
+    .exam-layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:18px;align-items:start}
+    .exam-header{grid-column:1/-1;background:white;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 8px 25px rgba(7,20,38,.05)}
+    .exam-title{display:flex;align-items:center;gap:12px;min-width:0}
+    .exam-title h2{font-size:18px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .exam-title span{font-size:12px;color:var(--muted)}
+    .timer-box{display:flex;align-items:center;gap:14px}
+    .timer{font-variant-numeric:tabular-nums;font-size:34px;font-weight:900;letter-spacing:-.04em;color:var(--navy-900);min-width:94px;text-align:right}
+    .timer.warning{color:var(--danger);animation:pulse 1s infinite}
+    @keyframes pulse{50%{opacity:.58}}
+    .panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 25px rgba(7,20,38,.05);overflow:hidden}
+    .panel-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--blue-50)}
+    .panel-head strong{font-size:14px}
+    .panel-head span{font-size:12px;color:var(--muted)}
+    .source-text{height:clamp(430px,62vh,720px);overflow:auto;padding:24px;font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.83;color:#182438;user-select:none}
+    .source-word{border-radius:5px;padding:1px 2px;margin:0 -1px;transition:color .12s ease,background-color .12s ease,font-weight .12s ease}
+    .source-word.live-correct{font-weight:850;color:#071426}
+    .source-word.live-current{background:#e7f2ff;color:#0b3768}
+    .source-word.live-current .typed-chars{font-weight:900;color:#071426}
+    .source-word.live-wrong,.source-word.live-missing,.source-word.live-current-error{font-weight:850;color:var(--danger);background:var(--danger-bg);box-shadow:inset 0 -2px 0 rgba(200,55,69,.28)}
+    .source-word.live-next{box-shadow:inset 0 -2px 0 rgba(45,125,210,.35)}
+    .live-check{font-weight:800!important;color:var(--navy-700)!important}
+    .btn-compact{padding:9px 12px;font-size:13px}
+    .typing-wrap{padding:18px}
+    textarea{
+      width:100%;height:clamp(380px,55vh,650px);resize:none;border:1px solid #bccbdb;border-radius:14px;padding:19px;
+      font-size:19px;line-height:1.72;color:var(--ink);background:#fbfdff;box-shadow:inset 0 1px 4px rgba(7,20,38,.04)
+    }
+    textarea:disabled{background:#f1f4f8;color:#8995a5}
+    .typing-stats{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:var(--muted);font-size:13px}
+    .exam-actions{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .start-overlay{position:fixed;inset:72px 0 0;background:rgba(7,20,38,.67);backdrop-filter:blur(5px);z-index:40;display:grid;place-items:center;padding:20px}
+    .start-card{width:min(540px,100%);background:white;border-radius:24px;padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.24);text-align:center}
+    .start-icon{width:74px;height:74px;border-radius:23px;background:var(--blue-100);display:grid;place-items:center;margin:0 auto 18px;color:var(--blue-600)}
+    .start-icon svg{width:39px;height:39px}
+    .start-card h2{font-size:29px;letter-spacing:-.04em;margin-bottom:11px}
+    .start-card p{color:var(--muted);line-height:1.65}
+    .start-card .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:22px 0;text-align:left}
+    .rule{padding:12px;border-radius:13px;background:var(--blue-50);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .rule strong{display:block;color:var(--navy-900);font-size:15px;margin-bottom:3px}
+
+    /* Results */
+    .result-hero{background:linear-gradient(135deg,var(--navy-950),var(--navy-700));color:white;border-radius:24px;padding:clamp(24px,5vw,48px);box-shadow:var(--shadow);display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:center}
+    .result-hero h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.05em;margin:12px 0 12px}
+    .result-hero p{color:rgba(255,255,255,.7);line-height:1.65;margin:0}
+    .result-ring{width:170px;height:170px;border-radius:50%;margin-left:auto;display:grid;place-items:center;position:relative;background:conic-gradient(#62b0ff var(--progress),rgba(255,255,255,.12) 0)}
+    .result-ring:before{content:"";position:absolute;inset:13px;background:var(--navy-900);border-radius:50%}
+    .ring-content{position:relative;text-align:center}
+    .ring-content strong{display:block;font-size:42px;letter-spacing:-.05em}
+    .ring-content span{font-size:12px;color:rgba(255,255,255,.64)}
+    .status-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;font-size:13px;font-weight:850;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+    .metric{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 8px 24px rgba(7,20,38,.04)}
+    .metric .label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800}
+    .metric .value{font-size:30px;font-weight:900;letter-spacing:-.04em;margin:8px 0 2px}
+    .metric .sub{font-size:12px;color:var(--muted)}
+    .metric.good .value{color:var(--success)}
+    .metric.bad .value{color:var(--danger)}
+    .metric.warn .value{color:var(--warning)}
+    .result-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px}
+    .result-card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 25px rgba(7,20,38,.045)}
+    .result-card h2{font-size:19px;margin-bottom:16px}
+    .check-list{display:grid;gap:10px}
+    .check{display:flex;gap:11px;align-items:flex-start;padding:13px;border-radius:13px;background:var(--blue-50);border:1px solid var(--line)}
+    .check-icon{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;font-weight:900;font-size:13px}
+    .check.ok .check-icon{background:var(--success-bg);color:var(--success)}
+    .check.no .check-icon{background:var(--danger-bg);color:var(--danger)}
+    .check.warn .check-icon{background:var(--warning-bg);color:var(--warning)}
+    .check strong{display:block;font-size:14px;margin-bottom:3px}
+    .check p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+    .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .legend span{font-size:12px;padding:7px 9px;border-radius:8px;font-weight:750}
+    .lg-correct{background:var(--success-bg);color:var(--success)}
+    .lg-wrong{background:var(--danger-bg);color:var(--danger)}
+    .lg-missing{background:var(--warning-bg);color:var(--warning)}
+    .lg-extra{background:#eee9ff;color:var(--violet)}
+    .comparison{max-height:510px;overflow:auto;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fbfdff;line-height:2;font-family:Georgia,"Times New Roman",serif;font-size:17px}
+    .word{padding:2px 3px;border-radius:5px;margin-right:2px;white-space:pre-wrap}
+    .word.correct{background:var(--success-bg);color:#106b49}
+    .word.wrong{background:var(--danger-bg);color:#a61f31;text-decoration:line-through;text-decoration-thickness:1px}
+    .word.missing{background:var(--warning-bg);color:#8e5907;border-bottom:2px dashed #d08b1a}
+    .word.extra{background:#eee9ff;color:#6041b1}
+    .attempt-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .footnote{font-size:12px;color:var(--muted);line-height:1.65;margin-top:14px}
+    .toast{position:fixed;right:18px;bottom:18px;background:var(--navy-950);color:white;padding:13px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:100;transform:translateY(100px);opacity:0;transition:.2s ease}
+    .toast.show{transform:translateY(0);opacity:1}
+
+    @media(max-width:980px){
+      .text-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .exam-layout,.result-grid{grid-template-columns:1fr}
+      .exam-header,.exam-actions{grid-column:auto}
+      .source-text{height:360px}
+      textarea{height:380px}
+      .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:650px){
+      .topbar{height:64px;padding:0 16px}.top-note{display:none}main{width:min(100% - 20px,1240px);padding-top:20px}
+      .hero{border-radius:20px}.hero h1{font-size:38px}.section-head{align-items:stretch;flex-direction:column}.toolbar{width:100%}.search-wrap{min-width:100%}
+      .text-grid{grid-template-columns:1fr}.text-card{min-height:210px}
+      .exam-header{align-items:flex-start;flex-direction:column}.timer-box{width:100%;justify-content:space-between}.timer{font-size:31px;text-align:left}
+      .source-text{font-size:18px;padding:18px;height:320px}textarea{font-size:18px;height:350px}
+      .start-overlay{inset:64px 0 0}.start-card{padding:24px}.start-card .rules{grid-template-columns:1fr}
+      .result-hero{grid-template-columns:1fr}.result-ring{margin:5px auto 0}.metrics{grid-template-columns:1fr 1fr}.metric{padding:15px}.metric .value{font-size:26px}
+    }
+    @media(max-width:420px){.metrics{grid-template-columns:1fr}.hero-stats{display:grid}.btn{width:100%}}
+
+    .email-report{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      margin:18px 0 22px;
+      padding:16px 18px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:var(--surface);
+      box-shadow:0 10px 28px rgba(7,20,38,.07);
+    }
+    .email-report > div{display:grid;gap:4px}
+    .email-report strong{font-size:15px;color:var(--ink)}
+    .email-report span{font-size:13px;color:var(--muted);line-height:1.45}
+    .email-report.sending{border-color:#b9d7fb;background:#f1f7ff}
+    .email-report.sent{border-color:#a9dfca;background:var(--success-bg)}
+    .email-report.error{border-color:#f0b7bd;background:var(--danger-bg)}
+    .email-report.fallback{border-color:#efd18f;background:var(--warning-bg)}
+    .email-report .btn{flex:0 0 auto}
+    @media (max-width:640px){
+      .email-report{align-items:flex-start;flex-direction:column}
+      .email-report .btn{width:100%}
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v17M7 20h10M5 6h14M7 6l-4 7h8L7 6Zm10 0-4 7h8l-4-7Z"/><path d="M3 13c.8 2 2.1 3 4 3s3.2-1 4-3M13 13c.8 2 2.1 3 4 3s3.2-1 4-3"/></svg>
+      </span>
+      <span>Katiplik Yazma Pratiği</span>
+    </div>
+    <div class="top-note">3 dakika · 90 doğru kelime hedefi</div>
+  </header>
+
+  <main>
+    <section id="homeScreen">
+      <div class="hero">
+        <span class="eyebrow">Zabıt kâtipliği uygulama sınavı</span>
+        <h1>Hangi metne çalışmak istersiniz?</h1>
+        <p>Bir metin seçin, üç dakikalık denemeyi başlatın ve süreniz dolduğunda doğru, yanlış, atlanan ve fazladan yazılan kelimelerinizi ayrıntılı olarak inceleyin.</p>
+        <div class="hero-stats">
+          <span class="pill">⏱ 180 saniye</span>
+          <span class="pill">⌨ Yapıştırma kapalı</span>
+          <span class="pill">◎ Ayrıntılı kelime analizi</span>
+          <span class="pill">✉ Sonuçlar e-postaya gönderilir ve cihazda saklanır</span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div><h2>Çalışma metinleri</h2><p>30 uygulama metni hazır. İstediğiniz metni seçerek çalışmaya başlayabilirsiniz.</p></div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Metin veya konu ara…" autocomplete="off">
+          </div>
+          <button class="btn btn-secondary" id="randomButton">🎲 Rastgele metin</button>
+        </div>
+      </div>
+      <div id="textGrid" class="text-grid"></div>
+      <div id="emptyState" class="empty-state hidden">Aramanızla eşleşen bir metin bulunamadı.</div>
+    </section>
+
+    <section id="examScreen" class="hidden">
+      <div class="exam-layout">
+        <div class="exam-header">
+          <div class="exam-title">
+            <span class="number-badge" id="examNumber">1</span>
+            <div><h2 id="examTitle">Metin başlığı</h2><span id="examMeta">0 kelime</span></div>
+          </div>
+          <div class="timer-box">
+            <span id="examStateLabel" class="pill">Hazır</span>
+            <div id="timer" class="timer" aria-live="polite">03:00</div>
+            <button type="button" class="btn btn-danger btn-compact" id="finishTopButton" disabled>Sınavı bitir</button>
+          </div>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head"><strong>Verilen metin</strong><span id="liveCheckSummary" class="live-check">Canlı kontrol hazır</span></div>
+          <div id="sourceText" class="source-text" aria-live="polite"></div>
+        </article>
+
+        <section class="panel">
+          <div class="panel-head"><strong>Yazma alanı</strong><span>Otomatik düzeltmeyi kapatmanız önerilir</span></div>
+          <div class="typing-wrap">
+            <textarea id="typingArea" disabled spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Deneme başladığında buraya yazın…" aria-label="Yazma alanı"></textarea>
+            <div class="typing-stats"><span id="liveWords">0 kelime yazıldı</span><span id="pasteStatus">Yapıştırma kapalı</span></div>
+          </div>
+        </section>
+
+        <div class="exam-actions">
+          <button class="btn btn-secondary" id="backButton">← Metinlere dön</button>
+          <button type="button" class="btn btn-danger" id="finishButton" disabled>Sınavı durdur ve sonucu göster</button>
+        </div>
+      </div>
+
+      <div id="startOverlay" class="start-overlay">
+        <div class="start-card">
+          <div class="start-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 5v14l11-7L8 5Z"/></svg>
+          </div>
+          <span class="eyebrow">Denemeye hazırsınız</span>
+          <h2 id="startTitle">Metin 1</h2>
+          <p>Başlat düğmesine bastığınız anda 3 dakikalık süre işlemeye başlayacak. Ana metin, yazdıklarınızı anlık olarak koyu ve kırmızı işaretlerle kontrol edecektir.</p>
+          <div class="rules">
+            <div class="rule"><strong>3 dakika</strong>Süre otomatik biter.</div>
+            <div class="rule"><strong>90 kelime</strong>Doğru kelime hedefi.</div>
+            <div class="rule"><strong>Canlı kontrol</strong>Doğru bölüm koyu, hata kırmızı görünür.</div>
+          </div>
+          <button class="btn btn-primary" id="startButton" style="width:100%;padding:15px">Denemeyi başlat</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="hidden">
+      <div class="result-hero">
+        <div>
+          <span id="resultStatus" class="status-chip">Sonuç hazır</span>
+          <h1 id="resultHeadline">Deneme tamamlandı</h1>
+          <p id="resultSummary">Sonuç özeti</p>
+        </div>
+        <div id="accuracyRing" class="result-ring" style="--progress:0%">
+          <div class="ring-content"><strong id="accuracyValue">0%</strong><span>yazım doğruluğu</span></div>
+        </div>
+      </div>
+
+      <div id="emailReport" class="email-report sending" role="status" aria-live="polite">
+        <div>
+          <strong id="emailReportTitle">Sonuç e-postası hazırlanıyor</strong>
+          <span id="emailReportText">Deneme sonucu Formspree üzerinden kayıtlı e-posta adresinize gönderilecek.</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-compact hidden" id="resendEmailButton">Tekrar gönder</button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric good"><span class="label">Doğru kelime</span><div id="correctMetric" class="value">0</div><span class="sub">Metinle birebir eşleşen</span></div>
+        <div class="metric bad"><span class="label">Yanlış kelime</span><div id="wrongMetric" class="value">0</div><span class="sub">Hatalı yazılan</span></div>
+        <div class="metric warn"><span class="label">Atlanan kelime</span><div id="missingMetric" class="value">0</div><span class="sub">Yazılmadan geçilen</span></div>
+        <div class="metric"><span class="label">Fazladan kelime</span><div id="extraMetric" class="value">0</div><span class="sub">Eklenen veya tekrar edilen</span></div>
+        <div class="metric"><span class="label">Toplam yazılan</span><div id="typedMetric" class="value">0</div><span class="sub">Boşlukla ayrılan kelimeler</span></div>
+        <div class="metric"><span class="label">Doğru kelime / dk.</span><div id="correctWpmMetric" class="value">0</div><span class="sub">Kullanılan süreye göre</span></div>
+        <div class="metric"><span class="label">Hata oranı</span><div id="errorRateMetric" class="value">0%</div><span class="sub">Yanlış + fazla / yazılan</span></div>
+        <div class="metric"><span class="label">En uzun doğru seri</span><div id="streakMetric" class="value">0</div><span class="sub">Aralıksız doğru kelime</span></div>
+      </div>
+
+      <div class="result-grid">
+        <section class="result-card">
+          <h2>Pratik değerlendirmesi</h2>
+          <div id="checkList" class="check-list"></div>
+          <p class="footnote">Bu sonuç çalışma amacıyla hazırlanmış yaklaşık bir değerlendirmedir; resmî sınav komisyonu kararı yerine geçmez. Satır atlaması, tarayıcıdaki metin yerleşimi değişebildiği için ayrıca ölçülmez.</p>
+          <div class="attempt-actions">
+            <button class="btn btn-primary" id="retryButton">Aynı metni yeniden dene</button>
+            <button class="btn btn-secondary" id="chooseAnotherButton">Başka metin seç</button>
+          </div>
+        </section>
+
+        <section class="result-card">
+          <h2>Kelime karşılaştırması</h2>
+          <div class="legend">
+            <span class="lg-correct">Doğru</span><span class="lg-wrong">Yanlış</span><span class="lg-missing">Atlanan</span><span class="lg-extra">Fazladan</span>
+          </div>
+          <div id="comparison" class="comparison"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+const TEXTS = [{"id":1,"title":"Suç Kavramı ve Unsurları","text":"suç toplumda oluşan düzenin devamını sağlamak ve temel haklar ile özgürlüklerin korunabilmesi için gereken hukuki değerlerin ihlal edilmesi şeklinde haksızlık oluşturan insan davranışlarıdır bu davranışlar ceza hukuku yaptırımlarına tabi tutulan ve kanunun karşılığında ceza yaptırımı öngördüğü fiillerdir suç teşkil eden fiil bir hakkı ihlal ettiği için haksızlık teşkil eder dolayısıyla her suç aynı zamanda haksızlık teşkil etmektedir ancak her haksızlık suç değildir suç içeriği bakımından kanun koyucunun inancına göre devletin amaçlarıyla çatıştığından yaptırım olarak ceza veya güvenlik tedbirlerini gerektiren fiil kapsamındadır bir fiilin suç olup olmadığını belirlemek kanun koyucuya aittir suçla ilgili temel kavramlar şunlardır fail cezai nitelikteki hukuka aykırı fiili işleyen kişidir yaralama hırsızlık ve dolandırıcılık suçlarında olduğu gibi suçların çoğunluğu herhangi bir kimse tarafından işlenebilir bunlara genel suçlar denir bazı suçlarsa sadece belli hukuki veya fiili durumdaki kişiler tarafından işlenebilir bunlara ise mahsus suçlar denir her suçun faili olduğu gibi mutlaka hukuki konusu bulunmaktadır örneğin hırsızlık suçunun hukuki konusu zilyetlik yaralama suçunun hukuki konusu vücut bütünlüğü insan öldürme suçunun hukuki konusu yaşam hakkının ihlalleridir suçun maddi konularına bakacak olursak yalnızca maddi varlığı bulunan varlıklar üzerinde suç işlenebilir insan suçun maddi konusu olabilir tüzel kişiler topluluklar ve cismani varlığı olmayan şeyler suçun maddi konusunu oluşturamazlar örneğin hırsızlık suçunun maddi konusunu çalınan eşya oluştururken kasten öldürme suçunun maddi konusunu insan oluşturmaktadır mağdur insan toplum devlet ve tüzel kişiler olabilmektedir her suçun mutlaka mağduru vardır suçun mağdurları suç işlenirken hayatta olan kişilerdir kimse kendi kendisine karşı suç işleyemez örneğin intihar suç değildir ancak şikayete bağlı suçlarda şikayet hakkı kullanımı suçun mağduruna tanınmıştır suç devlete toplumun varlığına ve gelişimine ilişkin menfaatlerinin ihlalinden kaynaklanan sosyal zarar yanında doğrudan olarak zarar da doğurur bu zararlar her suçta mutlaka bulunmaktadır ihlal zarar verme şeklinde ya da tehlikeye düşürme şeklinde kendini göstermektedir suç işlenmesi nedeniyle mağdur olan kişi ile suçtan zarar gören kişi birbirinden farklılık göstermektedir","wordCount":300,"preview":"suç toplumda oluşan düzenin devamını sağlamak ve temel haklar ile özgürlüklerin korunabilmesi için gereken hukuki değerlerin ihlal edilmesi şeklinde haksızlık oluşturan insan…"},{"id":2,"title":"Cezalar ve Kusur Yeteneği","text":"genel olarak kanunlarda suç olarak tanımlanan eylemleri işleyen kişilere verilen yaptırımlara ceza denir cezalar keyfi olmamalıdır hakkaniyete uygun insani herkese eşit olacak şekilde uygulanmalıdır verilen cezalarda toplum yararı gözetilmelidir genel olarak cezalar hapis cezası para cezası vücuda zarar verme hayata son verme veya fail tarafından bir şeyin yapılması şeklinde olabilir türk ceza kanununda bedensel veya hayata yönelik cezalar bulunmaz türk hukuk sisteminde işlenen suçların karşılığı olarak hapis cezaları veya adli para cezaları öngörülür türk hukuk sistemindeki cezaların temel özellikleri arasında cezaların şahsiliği ilkesi bulunmaktadır buna göre kişiler başka birinin işlediği fiiller nedeniyle sorumlu tutulamaz kanunilik ilkesi de cezaların başka bir özelliğidir ceza yasa koyucu tarafından kanunla konulup ancak kanunla kaldırılabilir yasa koyucu neyin suç olup olmayacağı suçların karşılığı cezaların neler olacağı konusunda takdir hakkına sahiptir ayrıca cezanın insan onuruyla bağdaşır nitelikte olması gerekir hiç kimse insan onuru ile bağdaşmayan bir ceza veya muameleye tabi tutulamaz ayrıca fiili gerçekleştiren kişiye verilen cezanın kişiye uydurulması gerekir buna cezanın bireyselleştirilmesi denir suç sayılan eylemler bazı şartlar altında gerçekleştirilirse suç olarak ifade edilmeyebilir bazı durumlarda da suç sayılmakla birlikte ceza indirimi yapılması ya da ceza verilmemesi sonucunu doğuran sebeplere hukuka uygunluk nedenleri denir bu durumlarda işlenen fiiller suç olmayıp kişiye ceza verilmesi uygun değildir ayrıca güvenlik tedbiri uygulanamaz bu kişiler hakkında dava açılmışsa beraat kararı verilir bazı hallerdeyse kişinin ceza sorumluluğu ortadan kalkar işlenen fiil nedeniyle failin hangi şartlarda sorumlu tutulacağının tespitinde kusur durumu önemlidir işlediği fiil ile ilgili kişideki irade gelişiminin şartları bu şartlara istinaden gerçekleştirdiği eylem nedeniyle failin şahsen cezalandırılması gerekmediği kusur durumu ile ilgilidir kanuni tanımda yer verilen suç failin kusur yeteneği olmasa bile işlenmiş olursa haksız bir fiildir ve suç niteliğini korur kanun koyucu faile bazı hallerde kusur yeteneği olmadığı için ceza verilmemesi gerektiğini bazı hallerdeyse kusur yeteneğinin zayıf olduğu için nispeten daha hafif ceza verilmesi gerektiğini kayıt altına almıştır","wordCount":300,"preview":"genel olarak kanunlarda suç olarak tanımlanan eylemleri işleyen kişilere verilen yaptırımlara ceza denir cezalar keyfi olmamalıdır hakkaniyete uygun insani herkese eşit olacak…"},{"id":3,"title":"Kast ve Dolaylı Kast","text":"failin gerçekleştirmiş olduğu fiille ortaya çıkan sonuç arasında manevi bağ bulunur bu manevi bağ kusur olarak ifade edilir failin cezalandırılması için bağın türünün tespit edilmesi önemlidir örneğin akıl hastalığı bulunan kişinin işlediği suç fiilinin farkında olmaması durumunda cezalandırılması mümkün değildir suçun manevi unsurları olarak ifade edilen kast ve taksir kavramları failin gerçekleştirdiği fiille arasındaki nedensellik bağını ifade etmektedir kast kusurlu iradenin tipik gerçek şeklidir suç kanunu emrinin açıkça ihlalidir emrin ihlali failin yasaklanan fiili istemesi durumunda gerçekleşir kastın varlığı için sadece hareketin değil sonucun da istenmesi gerekir türk ceza kanununa göre kast suçun var olduğunu söyleyebilmek için kastın varlığı gereklidir kast ise suçun kanuni tanımındaki unsurların bilerek ve istenerek gerçekleşmesini ifade eder kastın varlığı suçun bütün aşamalarında aranır ceza kanunlarını bilmiyor olmak elbette mazeret olarak sayılmaz tüm kanunların herkes tarafından bilinmesini beklemek söz konusu olamaz hukuku meslek edinen kişilerin bile bunları ezbere bilmeleri veya suç olduğunu tahmin etmeleri mümkün değildir bu gibi durumlarda gerçekleştirilen fiilin icrası sırasında suçun kanuni tanımında sayılan maddi unsurları bilmeyen bir kişinin kasten hareket ettiği söylenemez suçun kanuni tanımında sayılan unsurların tamamı bilinmese bile ahlaki yönden yanlış olduğu bilinen eylemin suç olacağı ihtimalini kişi tahmin edebilmelidir örneğin yaralama veya hileli davranışlarla dolandırma herkes tarafından bilinen ahlaken de yanlış kabul edilen davranışlardır bu durumda kimse suçun kanuni tanımında bulunan unsurları bilmediğini öne süremez doğrudan kast bilerek ve istenerek suçun kanuni tanımında yer alan fiilin işlenmesidir örneğin pastanede bir kimseye ateş ederek öldüren kişi doğrudan kastla hareket etmiş ise insan öldürme suçunu işlemiş olur dolaylı kast suçun kanunda tanımlanan fiilin gerçekleşmesinin mümkün veya muhtemelen öngörülmesine rağmen neticenin meydana gelmesinin göze alınması şeklinde bir düşünce ile fiilin işlenmesidir örneğin pastanede ateş eden fail oranın kalabalık olması sebebi ile öldürmek istediği kişi dışında başka kişilerin de zarar görme ihtimalini düşünmelidir ateş sonucu başka kişileri de yaraladığında yaralama suçundan da ceza alır","wordCount":301,"preview":"failin gerçekleştirmiş olduğu fiille ortaya çıkan sonuç arasında manevi bağ bulunur bu manevi bağ kusur olarak ifade edilir failin cezalandırılması için bağın…"},{"id":4,"title":"Taksir ve Bilinçli Taksir","text":"taksir yasalarda öngörülen dikkat ve özen yükümlülüğü ihlalinden kaynaklanan öngörülebilir bir suçun kasıtsız olarak işlenmesidir taksir ile işlenen fiiller sadece kanunda açıkça belirtilen hallerde başvurulan sorumluluk şeklidir taksirde kusur ağırlığı kasıtlı suçlara göre daha azdır fail çoğu zaman kendisi de bir mağduriyet yaşar özellikle trafik kazalarında bu durum sıklıkla yaşanır dikkatli ve tedbirli davranarak ortaya konulması gereken irade yerine dikkatsiz ve tedbirsiz davranarak başka bir irade ortaya konulur taksirli sorumluluktan söz edebilmek için mutlaka zararlı neticenin gerçekleşmesi gerekir taksirle işlenen suç neticesinde verilecek olan ceza failin kusur oranına göre değişir basit taksir öngörülebilir neticeyi failin öngörememesi sonucunda ortaya çıkar failin dikkatli ve özenli olması gerekirken bu yükümlülüğe aykırı hareketle suç fiilini işlemesidir basit taksir için bilinçsiz taksir adi taksir gibi ifadeler de kullanılmaktadır örneğin gerekli iş güvenliği önlemlerini almayan bir fabrikada işçi çalıştıran işveren iş kazası neticesinde yaralamaya sebebiyet verirse basit taksirle yaralama suçunu işlemiş olur birden fazla kişinin taksirle işlediği suçlarda herkes kendi kusurundan dolayı sorumlu olur her failin cezası kendi kusur oranlarına göre ayrı ayrı belirlenir bilinçli taksir failin öngörüsüne rağmen neticenin gerçekleşmesini istemeyip kural ihlali yapıp ya da şans kişisel yetenek gibi etkilere güvenerek hareket etmesiyle suç fiilini işlemesidir fail sonucun meydana gelebileceğini öngörmesine rağmen sonucun gerçekleşmeyeceği inancıyla hareket eder örneğin sollamanın yasak olduğu yolda bu yasağa uymayıp şoförlüğüne güvenerek sollama yapan ve ölüme sebebiyet veren kişiye bilinçli taksirle ölüme neden olma suçundan dolayı ceza verilir taksirli hareketle sebep olunan olayda failin kişisel ve ailevi durumu artık cezanın verilmesini anlamsız kılacak kadar mağdur olmasına neden olursa ceza verilmez taksirle işlenen suçlarda kanundaki tanımında kastın unsurlarından bilerek ve istenerek işlenmesi yer almaz taksirden bahsedebilmek için failin suç işlerken suç işlemek amacıyla hareket etmemiş olması gerekir kastla taksir arasındaki önemli ayrım isteme unsurudur kanunun fiilin taksirle işlenen şeklini doğrudan suç olarak kabul etmediği durumlarda taksirle işlenen fiilin suç olarak kabulü mümkün değildir","wordCount":303,"preview":"taksir yasalarda öngörülen dikkat ve özen yükümlülüğü ihlalinden kaynaklanan öngörülebilir bir suçun kasıtsız olarak işlenmesidir taksir ile işlenen fiiller sadece…"},{"id":5,"title":"Suça Teşebbüs","text":"kişi işlemeyi kastettiği bir suçu elverişli hareketlerle doğrudan doğruya icrasına başlayıp elinde olmayan nedenlerle tamamlamazsa teşebbüsten dolayı sorumlu olur suç genelde fiilin işlenmesi ve neticenin meydana gelmesi ile sonuçlanır suçun tam olarak gerçekleşmediği durumlarda da suç genel tanımının dışında kalır işlenen suç tamamlanmaz veya suç unsurlarının eksik olması nedeniyle suçun hukuk tanımına uymaması durumunda suçun özel görünüş şekillerinden bahsetmek gerekir teşebbüs suçun özel görünüş şekillerinden biridir suç yolunda ilerleyen fail çeşitli aşamalardan geçer suç yolunda icra ve tamamlama aşaması olmak üzere iki aşama vardır kasıtlı işlenen suçlarda bahsedilen aşamalara düşünce aşaması da eklenir bu aşama icra aşamasından önce gelir bazen de tamamlanma aşamasını son bulma aşaması takip eder böylece suç yolunda dört aşama vardır denilebilir düşünce aşaması ceza hukukunu ilgilendirmez eyleme dönüşmeyen hiçbir düşünce cezalandırılamaz icra aşamasına geçilmesiyle ceza hukukunun alanına girilir düşüncenin somutlaştırılarak dış dünyada eyleme dönüşmesi her zaman o suçun icrasının başladığı anlamına gelmez bu aşamada da hazırlık hareketleri icra hareketleri ayırımı yapılır hazırlık aşaması kural olarak cezalandırılmaz ancak bazı istisna teşkil eden suçların hazırlık hareketleri cezalandırılabilir icra aşamasında failin suç işleme düşüncesi icrai veya ihmali bir hareketle somutlaşır icra aşamasından sonra tamamlama aşaması gelir tamamlanmış suç fail tarafından işlenen somut fiilin kanundaki soyut tanıma uymasını ifade etmektedir fiil suç tanımına uygun bulunduğu anda suç tamamlanır teşebbüs aşamasında kalmış suçu tam tamamlanmış suçtan ayıran nokta tamamlanma anının yokluğudur suçun tamamlanması ile son bulması aynı olabileceği gibi bazen çakışmayabilir örneğin tokat atıldığında yaralama suçu oluşarak tamamlanır birden fazla tokat atıldığında son tokadın atılmasıyla suç tamamlanmış olur aslında ilk tokadın atılmasıyla suç zaten tamamlanmıştır bütün unsurları tamamlanmış suçla teşebbüs aşamasında kalmış suç arasında manevi unsur yönünden fark yoktur her ikisi de suç sayılan belirli bir sonuca ulaşabilmek amacı ile işlenir teşebbüste eksik failin iradesi dışında kalan nedenle bu sonuca götürecek hareketlerin bitmesi veya biten hareketlerden hedeflenen sonucun oluşmasına engel olmasıdır","wordCount":300,"preview":"kişi işlemeyi kastettiği bir suçu elverişli hareketlerle doğrudan doğruya icrasına başlayıp elinde olmayan nedenlerle tamamlamazsa teşebbüsten dolayı sorumlu olur suç genelde fiilin…"},{"id":6,"title":"Gönüllü Vazgeçme ve Etkin Pişmanlık","text":"failin suçun icra eyleminden kendi isteğiyle vazgeçmesi ya da kendi çabası sonucu suçun tamamlanmasını veya sonucun gerçekleşmesini önlemesi gönüllü vazgeçme şeklinde ifade edilir gönüllü vazgeçmede fail suç yolunda sonuna kadar ilerleme imkanına sahipken kendi isteği ile devam etmek istemez gönüllü vazgeçen kişi teşebbüsten dolayı cezalandırılmaz eylemin tamamlanmış olan kısmı eğer herhangi bir suç oluşturursa bu durumda sadece o suça ait ceza ile cezalandırılır gönüllü vazgeçmede fail icra hareketlerine devam edebilecek ve neticeyi gerçekleştirebilecek imkana sahiptir ancak bunu istememektedir neticeyi gerçekleştirme ve devam etme isteğinin olmasına rağmen bu eylemi gerçekleştiremiyorsa gönüllü vazgeçme yoktur saik önemli değildir mağdura duyduğu acıma cezadan korkma günah işleme düşüncesi toplumsal dışlanma endişesi gibi nedenlerle vazgeçme olabilir vazgeçme failin özgür iradesi ile olmalıdır dışarıdan gelen maddi veya manevi baskı altında vazgeçen kişi gönüllü vazgeçmiş olmaz failin iradesi zorlanmış olmamalıdır örneğin failin hırsızlık yapmak için girdiği evde ev sahibine acıyarak ya da günah işleme düşüncesi ile icra hareketlerini tamamlamaktan vazgeçtiği durumda bu vazgeçme gönüllü gerçekleşmiştir sadece tamamlanan kısım suç oluşturuyorsa fail o kısımdan sorumlu olur verilen örnekte fail sadece konut dokunulmazlığının ihlalinden sorumlu olur ancak güvenlik görevlisinin düdüğünü duyduktan sonra pencereden atlayan failin vazgeçme eylemi gönüllü olmayıp fail hırsızlığa teşebbüs suçundan dolayı cezalandırılır failin fiilini sona erdirmesine herhangi bir neden engel olacak şekilde sebep olmuşsa ve bu nedenle fail amacına ulaşamayacağını anlayarak eyleme devam etmeyi bırakmışsa gönüllü vazgeçme yoktur devam etme imkanı olmalı ve kendi iradesiyle kullanmaktan vazgeçmiş olmalıdır failin pişman olurken samimi olması şart değildir ceza korkusu üçüncü kişilerin tavsiyesi veya acıma gibi nedenler failin vazgeçme sebepleri arasındadır etkin pişmanlık kişinin işlemiş olduğu suçlardan dolayı kendi isteğiyle sonradan pişman olması suç teşkil eden fiilin meydana getirdiği olumsuz sonuçları gidermesi halinde uygulanan ceza hukuku kavramıdır suç oluştuktan sonra fail suç eyleminden kendi isteği ile döner ise etkin pişmanlık cezayı ortadan kaldırabileceği gibi cezada indirim yapılabilmesini de sağlar","wordCount":299,"preview":"failin suçun icra eyleminden kendi isteğiyle vazgeçmesi ya da kendi çabası sonucu suçun tamamlanmasını veya sonucun gerçekleşmesini önlemesi gönüllü vazgeçme şeklinde ifade…"},{"id":7,"title":"Haksız Tahrik","text":"haksız tahrik failin kendi kusuru olmaksızın başkalarının haksız hareketleri sonucunda kapıldığı hiddet veya elemin etkisiyle bir tepki suçu işleyerek hiddetle işlediği tepki suçunun cezasının bir miktar indirilmesidir insan psikolojisinin buhran halini ifade eden haksız tahrik cezayı hafifleten genel kişisel ve kanuni bir nedendir haksız tahrikin kişide oluşturduğu öfke ve şiddetli elem nedeniyle failin iradesinin özgürlüğünün azaldığı ve mağdurun haksız hareketinin suça neden olduğu düşüncesiyle faile daha az ceza verilir cezanın azaltılmasını gerektiren iki neden bulunur bunlar psikolojik nedenler ve haksız tahriktir psikolojide heyecanın bir türü şeklinde nitelendirilen hiddet halidir bu durumda insanın iradesi zayıflayarak rahatlıkla suç işleyebilir bu şekilde suç işleyen kişiler normal durumlarda suç işleyen kişilerden daha az tehlikelidir haksız harekete uğrayan kişinin içine düştüğü bu psikolojik durum göz önünde bulundurulmalıdır çünkü haksız harekete uğrayan kişi iradesi zayıfladığı için kolaylıkla suç işleyebilir objektif veya hukuksal nedenlerin varlığında tahrik edilmesi nedeniyle suç işleyen kişi tek başına suç işlemiş sayılmaz tahrik eden mağdurun da suçu vardır olayda yalnızca faili sorumlu tutmak haksızlık olur çünkü bu suçun işlenmesinde mağdurun yaptığı hareket etkili olmuştur mağdurun kusurlu hareketleri failin cezasında indirim yapılmasını gerektirir kendisine yöneltilen haksız hareketler sonucunda sakinliğini koruması gerekirken bunu yapamayarak duygusal çöküntü yaşayan duyduğu üzüntü ve öfke nedeniyle suç işleyen failin bu etkilenmesine hukuki değer vermek ceza adaletinin gereğidir hakim her olayın özelliğine göre hangi fiilin tahrik edici fiil olduğunu tespit eder tahrik edildiğini söyleyen kişinin durumu olay yeri ve zamanı dikkate alınarak belirlenir tahrik eylemi failin şahsına vücut bütünlüğüne hürriyetine yönelebilir hatta failin yakınlarına sevip değer verdiği kimselere değer yargılarına malvarlıklarına veya faille herhangi bağı olmayan üçüncü kişilere yönelik işlenebilir tahrike sebebiyet veren fiil haksız olmalıdır bir hareketin haksız olması için hukukla çatışması yeterlidir hareketin ayrıca suç oluşturuyor olması gerekmez suçsa zaten haksızdır hiddet şiddetli bir öfkenin hali olarak tanımlanmaktadır kanun hiddet ve elemi birbirine benzediği için aynı nitelikte kabul eder","wordCount":301,"preview":"haksız tahrik failin kendi kusuru olmaksızın başkalarının haksız hareketleri sonucunda kapıldığı hiddet veya elemin etkisiyle bir tepki suçu işleyerek hiddetle işlediği tepki…"},{"id":8,"title":"Meşru Savunma","text":"kişinin kendisine veya başkasına ait bir hakka yönelik gerçekleşmesi ya da tekrarı muhakkak olan haksız saldırıyı o andaki mevcut hal ve koşullara göre uzaklaştırmak amacıyla işlenen fiiller meşru savunmadır zorunluluk kapsamında işlenen fiille yapılan saldırının arasında orantı olmalıdır bu zorunluluktan dolayı fail cezalandırılmaz meşru savunma tüm ceza kanunlarında kabul edilen hukuka uygunluk nedenlerinden biridir insanda bulunan kişinin kendini koruma içgüdüsüne dayanır haksız saldırıyla karşılaşan kişi kendisini koruma amacıyla hareket eder hukuk düzeni saldırıya uğrayan kişinin menfaatini kanuna karşı çıkan kişinin menfaatine tercih eder meşru savunma söz konusuysa suç olmadığından failin cezai sorumluluğu bulunmaz bütünüyle sona ermiş saldırıda meşru savunma olmaz başlamamış ancak başlaması muhakkak olan devam eden veya bitmiş olmasına rağmen tekrarı mümkün bulunan saldırı mevcut saldırı sayılır ileride saldırıda bulunacaktı gibi düşünceyle saldırı yapmak meşru savunma değildir saldırı tamamen bittikten sonra bir fiilin işlenmesi halinde de savunmadan bahsedemeyiz bu durumda şartları mevcutsa haksız tahrik söz konusu olur saldırı mutlaka fiziki bir şiddet olarak anlaşılmamalıdır önemli olan savunmayı zorunlu kılan tehlikelerin varlığıdır örneğin bir kişi kapı önünde durup insanların binaya girmelerini engelliyorsa zorunluluk durumu vardır denir ancak sözlü saldırılar bu anlamda saldırı olarak kabul edilmez bir kimsenin belli şekilde hareket etmesine izin veren veya emreden kuralların bulunmaması gerekir hukuka uygunluk nedenleri varken gerçekleşen saldırılar haksız değildir örneğin bir tutuklama emrini yerine getiren polis memuruna karşı şiddet uygulayan kimse meşru savunma durumunda olamaz sadece insanların gerçekleştirdiği eylemler haksız olabilir hayvan saldırısı veya doğada gerçekleşen olaylara karşı savunma meşru savunma olmaz ancak bir tehlike söz konusu olursa o zaman zorunluluk halinden söz edilir eğer bir hayvan sahibi tarafından araç olarak kullanılıyorsa yani saldırıda bulunması için yönlendiriliyorsa saldırgan hayvan değil hayvan sahibidir kişi haksız saldırıya kendisi neden olmuş olsa bile haksız saldırıyı yapan kişi hukuken korunmadan mahrum bırakılamaz kendi haksız hareketiyle diğer kişiyi meşru savunma durumuna sokmuşsa kişinin savunması meşru savunma sayılamaz","wordCount":299,"preview":"kişinin kendisine veya başkasına ait bir hakka yönelik gerçekleşmesi ya da tekrarı muhakkak olan haksız saldırıyı o andaki mevcut hal ve koşullara…"},{"id":9,"title":"Zorunluluk Hali","text":"kendisine veya başkasına ait bir hakka yönelik olup kişinin bilerek neden olmadığı başka şekilde korunma olanağı bulunmayan ağır bir tehlikeden kurtulmak veya başkasını kurtarmak zorunluluğu ile işlenen fiiller zorunluluk halini ifade eder tehlikenin ağırlığıyla konu ve kullanılan araç arasında orantı bulunması koşuluyla işlenen fiillerden dolayı faile ceza verilmez zorunluluktan bahsedebilmek için yaklaşan bir tehlike veya mevcut bir tehlike olmalıdır derhal korunma hareketi yapılmazsa korunmaya çalışılan yararın zarar görme ihtimali daha büyük olabileceğinden yakın tehlike de mevcut tehlike olarak kabul edilir tehlike durumunun nedeni önemli değildir insanın açlık susuzluk gibi ihtiyaçları veya doğal nedenler hatta insan saldırısı da neden olabilir insan saldırısı durumunda saldırıya uğrayan kişinin hareketi saldırgana karşı değil tehlikeye yabancı başka kimseye karşı olmalıdır zorunluluk hali gerçekleştiğinde tehlike mutlaka masum üçüncü kişinin zarar görmesini haklı gösterecek ağırlıkta olmalıdır bu durumda hem tehlikenin ağır olması hem de ortaya çıkabilecek zararın ağır olması gerekir örneğin tehlikeye neden olan kişi daha sonra yaptığı hareketi bertaraf etmek amacıyla üçüncü kişilere zarar vermesi durumunda zorunluluk halinden faydalanamaz tehlikeye kasten veya bilinçli taksirle sebep olan kişi bu durumdan faydalanamaz taksirli hareketi nedeniyle tehlikeye sebep olan kimse tehlikeye bilerek neden olmuş sayılmaz tehlikeye bilerek neden olunması failin hem iradi hareketle tehlikeye neden olması hem de tehlikeyi öngörmüş veya istemiş olması anlamına gelmektedir korumaya ilişkin koşullarda kişinin fiilinin tehlikeden kurtulmak için zorunlu olması gerekmektedir başka türlü kurtulma imkanı varsa suç işleyip tehlikeyi önleyen kişi zorunluluk halinden faydalanamaz tehlikede bulunan hak başkasının hakkına zarar vermeden korunabilir bir haksa zorunluluk hali yoktur örneğin kaçarak tehlikeyi önlemek mümkünse yine zorunluluk hali yoktur tehlikeye maruz kalan kişi bu tehlikeye göğüs germe yükümlülüğündeyse bu kişi tehlikeyi bertaraf etmek için üçüncü kişilere zarar verdiğinde zorunluluk halinden yararlanamaz örneğin gemi kaptanı olası bir tehlikede tüm yolcuları tahliye ettikten sonra gemiyi terk edebilir bir komutan savunmaya yarayan tüm araçları tüketmeden düşmana teslim olursa zorunluluk hali olmaz","wordCount":301,"preview":"kendisine veya başkasına ait bir hakka yönelik olup kişinin bilerek neden olmadığı başka şekilde korunma olanağı bulunmayan ağır bir tehlikeden kurtulmak veya…"},{"id":10,"title":"Sanığın Duruşmada Bulunması","text":"kanunun ayrı tuttuğu durumlar dışında sanık duruşmada hazır bulunmazsa hazır bulunmayan sanıkla ilgili duruşma yapılmaz sanığın duruşmaya gelmemek için geçerli bir nedeni yoksa duruşmaya zorla getirme kararı alınır ancak sanıkla ilgili elde edilen deliller dikkate alındığında mahkumiyet haricinde bir karar verilmesi sonucuna ulaşılırsa dava sanığın yokluğunda bitirilir mahkemeye gelen sanığın duruşmanın devam ettiği süre boyunca hazır olması sağlanır ve duruşmadan kaçmasını engelleyecek önlemler alınır sanık sorguya çekilir ve artık duruşmada bulunmasına gerek kalmaz ise bu durumdaki sanık duruşmadan çekilebilir ya da verilen aradan sonraki oturumlara katılmasa bile dava yokluğunda bitirilir mahkeme tarafından sorgusu yapılan sanık ya da bu hususta sanık tarafından yetki verilen müdafi talepte bulunursa mahkeme sanığı duruşmada hazır bulunmaktan bağışık tutabilir hastalık disiplin önlemi veya zorunlu diğer sebeplerle yargılamanın yapıldığı yargı çevresi dışındaki bir hastane ya da tutukevine gönderilmiş sanığın sorgusu yapılmışsa diğer celselere katılmamasına mahkeme tarafından karar verilebilir sanığın beş yıl hapis ve daha fazla cezasını gerektiren suçlar dışındaki suçlar için istinabe yoluyla sorgusu yapılabilir sorgu için saptanan gün cumhuriyet savcısı sanık ve müdafine iletilir cumhuriyet savcısı ile müdafinin sorgu işlemi esnasında hazır bulunması zorunlu değildir sanığa sorgu işlemi başlamadan önce ifadesini esas mahkemesi önünde verme isteği sorulur sorgu işlemine ait tutanak duruşmada okunur yurt içinde bulunan sanığın sorgusu hakim veya mahkemenin zorunlu bulduğu hallerde görüntülü ve sesli iletişim tekniği kullanılarak yapılır bu durumdaki sanığın duruşmalara aynı teknik aracılığıyla katılmasına karar verilir yurt dışında olması sebebiyle duruşma tarihinde duruşmaya katılması mümkün olmayan sanık yönünden duruşmanın yapılacağı tarihten önce duruşma açılarak veya istinabe yoluyla sorgusu yapılabilir duruşmada sanığın yüzüne karşı suç ortaklarından birisinin ya da bir tanığın doğruyu söylemeyeceği izlenimi oluşabilir bu durumda mahkeme sorgu ve dinleme işlemi esnasında sanığı mahkeme salonundan çıkarma kararı alabilir sanık tekrar geldiğinde ise tutanaklar okunur duruşma anında savcı ya da müdafi sanığa katılana tanıklara ve duruşmaya çağrılan diğer kişilere doğrudan soru sorabilirler","wordCount":300,"preview":"kanunun ayrı tuttuğu durumlar dışında sanık duruşmada hazır bulunmazsa hazır bulunmayan sanıkla ilgili duruşma yapılmaz sanığın duruşmaya gelmemek için geçerli bir nedeni…"},{"id":11,"title":"Şüpheli ve Sanığın Hakları","text":"soruşturma evresinde hakkında suç işlediği şüphesi bulunan kişilere şüpheli denir kovuşturma evresinin başlamasından hükmün kesinleşmesine kadar geçen süreçte hakkında suç şüphesi bulunan kişilere ise sanık denir şüpheli ve sanık ceza muhakemesi sürecinde savunma makamı olarak yer alır şüpheli veya sanık savunma hakkını kendisi kullanabileceği gibi istemesi halinde savunma sürecinde müdafiden yararlanabilir bir şüphelinin sanık sıfatı alması için soruşturmada elde edilen deliller ile yeterli şüpheye ulaşılması ve buna dayanarak savcı tarafından hazırlanan iddianamenin mahkeme ya da hakim tarafından kabulü gerekir şüpheli ve sanık muhakeme süreci tamamlanıp kesin hüküm verilinceye kadar suçlu veya suçsuz olarak ifade edilemez şüpheli veya sanık hakkında suç işlediği şüphesi mevcutsa nihayetinde insan olduğu unutulmamalı ve insanlık onuruna yakışmayan uygulamalara maruz bırakılmamalıdır şüpheli ve sanık ceza muhakemesinde birçok haklara sahiptir ceza muhakemesinin temel ilkeleri aynı zamanda şüpheli ve sanığın hakları olarak kabul edilir şüpheli ve sanık hakları arasında haklarını ve yapılan suçlamayı öğrenme hakkı yakınlarına haber verilmesini isteme hakkı susma hakkı delillerin toplanmasını talep etme hakkı dosyayı inceleme ve dosyadan örnek alma hakkı müdafiden yararlanma hakkı ve lekelenmeme hakkı bulunmaktadır şüpheli veya sanığa soruşturma ve kovuşturma evrelerinde hakkında işlem yapılan ilk anda yetkili makamlar tarafından hakları açıklanır müdafi seçme hukuki yardımdan faydalanma susma ve delillerin toplanmasını isteme hakları olduğu kendisine bildirilir ayrıca şüpheli ve sanığa kendisine yöneltilen suçlamanın ne olduğu bildirilir ifade alınması veya sorguya çekilme işlemi gerçekleşmeden önce şüpheli ya da sanığa kendisine yöneltilen isnadın ne olduğu açıklanır susma hakkı şüpheli ve sanığın kendisine yöneltilen suç hakkında açıklama yapmamasıdır kişi bu hakkı hiçbir soruya cevap vermeyerek tamamen bazı sorulara cevap verip bazılarına vermeyerek kısmen de kullanabilir sanığın kendisine yöneltilen suç isnadını çürütmek için lehine olan delillerin toplanmasını talep etme hakkı mevcuttur ayrıca sanığa kendisini savunarak isnat olunan suç şüphesini ortadan kaldırma hakkı tanınır şüpheli ve sanık ceza soruşturması ve kovuşturmasının her aşamasında bir müdafiden yararlanma hakkına sahiptir","wordCount":300,"preview":"soruşturma evresinde hakkında suç işlediği şüphesi bulunan kişilere şüpheli denir kovuşturma evresinin başlamasından hükmün kesinleşmesine kadar geçen süreçte hakkında suç şüphesi bulunan…"},{"id":12,"title":"Sözlü Yargılama ve Duruşma Düzeni","text":"ön inceleme aşaması sona erdikten sonra sözlü yargılama için taraflar duruşmaya davet edilir taraflara duruşma için davetiye gönderilir davetiyede tarafların belirlenen gün ve saatte geçerli bir mazereti olmadan duruşmaya gelmemeleri halinde yokluklarında devam edileceği yazılır bu aşamadan sonra devam edilen duruşma süreci için yapılan işlemlere itiraz etme haklarının sona erdiği bildirilerek sözlü yargılamada duruşmanın ertelenmesi halinde tekrar davetiye gönderilmeyeceği bildirilir duruşmaya usulüne uygun olarak davet edilmiş olan taraflar duruşmaya gelmez ya da gelip de davayı takip etmezler ise bu durumda dosyanın işlemden kaldırılmasına karar verilir usulüne uygun şekilde davet edilmiş olan taraflardan biri duruşmaya gelir diğeri gelmezse gelen tarafın talebi üzerine yargılamaya gelmeyen tarafın yokluğunda devam edilir veya dosya işlemden kaldırılır geçerli bir sebebi olmadan duruşmaya gelmeyen taraf yokluğunda yapılan işlemlere itiraz edemez mahkeme taraflardan birinin talebi üzerine talep eden tarafın veya vekilinin aynı anda ses ve görüntü nakli yoluyla bulundukları yerden duruşmaya katılmalarına ve usul işlemleri yapmalarına karar verebilir mahkeme resen veya taraflardan birinin talebi ile tanık bilirkişi ya da uzmanın aynı anda ses ve görüntü nakli yoluyla bulundukları yerden dinlenilmesine karar verebilir mahkeme tarafların üzerinde serbestçe tasarruf edemeyecekleri dava ve işlerde ilgililerin aynı anda ses ve görüntü nakledilmesi yoluyla bulundukları yerden dinlenilmesine resen karar verebilir mahkeme fiziki engel veya güvenlik sebebiyle duruşmanın il sınırlarının içinde başkaca yerde yapılmasına yargı çevresi içinde yer aldığı bölge adliye mahkemesi adalet komisyonunun uygun görüşünü alarak karar verebilir hakim duruşma esnasında düzeni bozan kişinin avukatlar hariç duruşma salonundan çıkarılmasını emreder kişi uyarıya rağmen mahkemenin düzenini bozmaya devam ederse uygun olmayan söz söyler ve davranışlarda bulunursa yakalanır ve hakkında dört güne kadar disiplin hapsi uygulanır bu hüküm avukatlar hakkında uygulanmaz mahkeme huzurunda söylenen sözler ve uygun olmayan davranışlar suç teşkil ediyorsa bu durum tutanak altına alınarak cumhuriyet başsavcılığına bir yazı ekinde gönderilir suç teşkil eden fiili işleyen kişinin avukatlar hariç gerekiyorsa tutuklanmasına karar verilir","wordCount":300,"preview":"ön inceleme aşaması sona erdikten sonra sözlü yargılama için taraflar duruşmaya davet edilir taraflara duruşma için davetiye gönderilir davetiyede tarafların belirlenen gün…"},{"id":13,"title":"Duruşmanın Açıklığı ve Deliller","text":"duruşma herkese açıktır ancak genel ahlakın veya kamu güvenliğinin kesin olarak gerekli kıldığı hallerde duruşmanın bir kısmının veya tamamının kapalı yapılmasına mahkemece karar verilebilir duruşmanın kapalı yapılması konusundaki gerekçeli karar ile hüküm açık duruşmada açıklanır sanık on sekiz yaşını doldurmamışsa duruşma kapalı yapılır hüküm de kapalı duruşmada açıklanır bu duruma zorunlu kapalılık denilir kapalı duruşmada mahkeme bazı kişilerin hazır bulunmasına izin verebilir bu halde adı geçenler duruşmanın kapalı olmasını gerektiren hususları gizli tutması için uyarılır ve bu husus tutanağa yazılır kapalı duruşmanın içeriği hiçbir iletişim aracıyla yayımlanamaz açık duruşmanın içeriği milli güvenliğe genel ahlaka kişilerin saygınlık onur ve haklarına dokunacak veya suç işlemeye sevk edecek ölçüde ise mahkeme bunları önlemek amacıyla ve gerektiğinde duruşmanın içeriğinin kısmen ya da tamamen yayımlanmasını yasaklar ve kararını açık duruşmada açıklar sanığın sorguya çekilmesinden sonra delillerin ortaya konulmasına başlanır ancak sanığın tebligata rağmen mazeretsiz olarak duruşmaya gelmemesi sebebiyle sorgusu yapılamamış ise bu durum delillerin ortaya konulmasına engel olamaz ortaya konulan deliller sonradan gelen sanığa bildirilir cumhuriyet savcısı ile sanık ya da müdafi birlikte rıza gösterirler ise tanığın dinlenmesi veya başka herhangi bir delilin ortaya konulmasından vazgeçilir delilin ortaya konulması istemi bunun veya ispat edilmek istenen olayın geç bildirilmiş olması nedeniyle reddedilemez ortaya konulması istenilen bir delil kanuna aykırı olarak elde edilmişse reddedilir ortaya konulan deliller ile ilgili tartışmada söz sırasıyla katılana veya vekiline cumhuriyet savcısına sanığa ve müdafine veya kanuni temsilcisine verilir cumhuriyet savcısı katılan veya vekili sanık müdafinin veya kanuni temsilcisinin açıklamalarına sanık müdafi ya da kanuni temsilcisi de cumhuriyet savcısının katılanın veya vekilinin açıklamalarına cevap verebilir hüküm öncesi son söz hazır bulunan sanığa verilir bu aşamada zorunlu müdafinin hazır olmaması hükmün verilmesine engel teşkil etmez hakim kararını ancak duruşmaya getirilmiş ve tartışılmış delillere dayandırır bu deliller hakimin kanaatiyle takdir edilebilir yüklenen suç hukuka uygun her türlü delille ispat edilebilir duruşma için tutanak tutulur","wordCount":300,"preview":"duruşma herkese açıktır ancak genel ahlakın veya kamu güvenliğinin kesin olarak gerekli kıldığı hallerde duruşmanın bir kısmının veya tamamının kapalı yapılmasına mahkemece…"},{"id":14,"title":"Görev, Yetki ve Davaların Birleştirilmesi","text":"görevsizlik yetkisizlik birleştirme ayırma davanın nakli ve durma gibi kararlar usule yönelik kararlardır iddianamenin kabulü sonrası işin davayı gören mahkemenin görevini aştığı ya da dışında kaldığı anlaşılırsa mahkeme bir kararla işi görevli mahkemeye gönderir davaya bakan mahkeme görevli olup olmadığına kovuşturma evresinin her aşamasında resen karar verebilir görev ile ilgili mahkemeler arasında uyuşmazlık çıkması halinde görevli mahkemeyi ortak yüksek görevli mahkeme belirler duruşmada suçun hukuki niteliğinin değişmesi ile görevsizlik kararı verilerek dosya alt dereceli mahkemeye gönderilemez görevli olmayan hakim ya da mahkeme tarafından yapılan yenilenebilecek bütün işlemler hükümsüzdür adli yargı içindeki mahkemeler bakımından verilen görevsizlik kararlarına karşı itiraz yoluna gidilebilir davaya bakma yetkisi suçun işlendiği yer mahkemesine aittir suçun işlendiği yer belli değilse şüpheli ya da sanığın yakalandığı yer yakalanmamışsa yerleşim yeri mahkemesi yetkilidir birkaç hakim veya mahkeme arasında olumlu ya da olumsuz yetki uyuşmazlığı çıkarsa ortak yüksek görevli mahkeme yetkili hakimi veya mahkemeyi belirler yetkisizlik kararını ilk derece mahkemesince sanığın sorgusundan önce bölge adliye mahkemesince duruşmasız işlerde incelemenin hemen başında duruşmalı işlerde inceleme raporu okunmadan önce verilir bu aşamadan sonra yetkisizlik itirazı olamayacağı gibi mahkemeler de bu hususta resen karar veremez yetkisizlik kararına karşı itiraz yoluna gidilebilir mahkeme bakmakta olduğu birden çok dava arasında bağlantı görür ise birlikte bakmak ve hükme bağlamak üzere bu davaların birleşmesine karar verebilir birleşen davalarda bu davaları gören mahkemenin tabi olduğu yargılama usulü uygulanır davaların ayrılması kararı yargılamanın daha sağlıklı yürütülmesi adına birlikte açılmış ya da sonradan birleştirme kararı verilmiş davaların ayrı olarak görülmesi için verilen bir karardır işin esasına girdikten sonra ayrılan davalara aynı mahkeme devam eder kovuşturma evresinin her aşamasında bağlantılı ceza davalarının birleşmesine veya ayrılmasına yüksek görevli mahkeme karar verir yetkili hakim veya mahkeme hukuki veya fiili sebeplerle görevini yerine getiremeyecek herhangi bir durumda bulunurlarsa yüksek görevli mahkemece davanın başka bir yerde bulunan aynı derecede mahkemede görülmesi için nakline karar verilir","wordCount":300,"preview":"görevsizlik yetkisizlik birleştirme ayırma davanın nakli ve durma gibi kararlar usule yönelik kararlardır iddianamenin kabulü sonrası işin davayı gören mahkemenin görevini aştığı…"},{"id":15,"title":"Haciz İşlemleri","text":"takip talebiyle birlikte icra dairesi borçluya ödeme emri gönderir borçlu süresinde itiraz etmezse ödeme emri kesinleşir bu aşamada alacaklının cebri icra talebine devam etmesine haciz talebi denir alacaklının haciz talebinde bulunmasından sonraki üç gün içerisinde alacaklının faiziyle birlikte giderler dahil olmak üzere borçludan alacağı menkul gayrimenkul mallar ya da alacak haklarının miktarı kadar haciz işlemi yapılır bu işlemi yetkili icra dairesi memuru yapar borçlu haciz işlemi yapan icra dairesi görevlilerine kıymetli mallarını göstermeye mecburdur görevlilerin gerekirse kolluk kuvvetleri aracılığıyla zor kullanma yetkileri vardır icra dairesi görevlileri haczedilen her kıymetli malı takdir ettikleri kıymeti ile birlikte haciz tutanağına yazar kıymet takdiri konusunda şüphe olan durumlarda bilirkişiye başvurulur alacaklının dışında başka alacaklıların da hacze iştirak etmesi için yapılan takip talebi veya icra mahkemesinde açılan davadan önce işleme konulmuş geçerli belgelere sahip olmaları gerekir ayrıca yapılan haciz işlemi satış yoluyla paraya çevrilmemiş olmalıdır davadan takip talebinden önce alınan bir aciz vesikası ilam senet veya resmi dairelerden alınan hak doğurucu belge olmadan hacze iştirak edilemez borçlunun taşınmazının haczedilmesi için tapuda üzerine kayıtlı olması yeterlidir icra müdürlüğü ilgili taşınmazın kayıtlı bulunduğu tapu sicil müdürlüğüne haciz yazısı yazarak haciz işlemini gerçekleştirir borçlunun taşınır malları ise icra dairesi görevlileri tarafından kıymet takdiri yapılarak bulunduğu yerde haciz tutanağına geçirilir borçlunun üçüncü şahıslar üzerindeki hak ve alacakları için de taşınır mallara özgü haciz işlemleri uygulanır icra müdürlüğü talebe istinaden üçüncü kişi adına bir haciz ihbarnamesi gönderebilir üçüncü kişilerin haczedilen malları arasında sadece taşınır olanları için hak iddiasında bulunmaları mümkündür bulundukları iddiaya istihkak iddiası denir haciz işlemi yapılırken haciz yapılan mallar üzerinde borçlunun dışında başka birinin de sahipliği olduğu borçlu ya da üçüncü bir şahıs tarafından iddia edilirse bu iddia icra müdürlüğünce tutanak altına alınır icra dairesi iddiayı taraflara tebliğ eder tarafların beyanları için kendilerine üç günlük süre verilir konunun tarafları verilen süre zarfında itiraz etmezlerse iddia kabul edilmiş sayılır","wordCount":300,"preview":"takip talebiyle birlikte icra dairesi borçluya ödeme emri gönderir borçlu süresinde itiraz etmezse ödeme emri kesinleşir bu aşamada alacaklının cebri icra talebine…"},{"id":16,"title":"Dilekçe Yazım Kuralları","text":"dilekçeler bireylerin muhatabına meramını anlattığı yazılı metinlerdir bu metinlerin hukuk kuralları ile belirlenmiş şekil şartları olsun ya da olmasın her dilekçede mutlaka uyulması gereken bazı şartları vardır diğer bir deyişle meramın düzgün ve etkin biçimde ifade edilmesinde yazılı olmasa da olağan özellikler bulunmaktadır ilkokul yıllarımızdan itibaren türkçe derslerinde türkçe dil bilgisi kuralları yazım imla ve noktalama kompozisyon yazımı gibi dersler verilmiştir bu derslerde yıllardır öğretilen hususlar bugün basit bir dilekçe yazımında en temel özellikler olarak karşımıza çıkar buradan hareketle herhangi bir dilekçenin sahip olması gereken genel özellikler şu şekilde sıralanabilir dilekçeler çizgisiz kağıda yazılır dilekçe yazarken el yazısı ya da bilgisayar kullanılabilir el yazısının kullanılması durumunda tükenmez veya dolma kalem kullanılmalıdır kurşun kalemle dilekçe yazılmamalıdır dilekçe kağıdın bir yüzüne yazılır kağıdın arkalı önlü kullanımı uygun değildir ayrıca sayfanın üst kısmında altında sol ve sağ yanlarında boşluk bırakılmalı ve dilekçe metni sıkışık bir biçimde yazılmamalıdır bazı dilekçe örnekleri başvurular için tek tip bir formatın uygulanması ve kişilere kolaylık sağlaması bakımından matbu olarak bulunur bu matbu dilekçelerin uygun biçimde doldurulması ile başvuru yapılabilir dilekçede sonradan silme tahrifat kazıntı olmamalıdır başka bir imkanın bulunmadığı durumlarda ise dilekçe üzerinde yapılan bu değişikliğin bilginiz dahilinde olduğunu ifade eden ilgili yerin paraflanması yöntemi kullanılabilir dilekçe metni açık ve anlaşılır bir şekilde ele alınmalıdır kelimeler kısaltılarak yazılmamalıdır dilekçede hitap metin tarih ad ve soyad imza iletişim bilgileri ve varsa ekler bölümü bulunur basit kompozisyon yapısı konularında öğrendiğimiz gibi metin temel olarak giriş gelişme sonuç kısımlarından oluşur benzer şekilde dilekçe de bu bölümlerden oluşmaktadır dilekçelerin giriş bölümünde olay anlatılır gelişme bölümünde ilgili soruna ilişkin istekler talepler dile getirilir sonuç kısmında ise saygı sunumu ve arz kısmı bulunur dilekçelerin açık ve anlaşılır biçimde yazılması için öncelikle türkçe hakimiyetinin iyi olması gerekir dilin gerek konuşma gerek yazıda etkin ve zengin kullanılması çocuk yaşlardan itibaren kazanılan okuma alışkanlığı ile oldukça ilişkilidir","wordCount":300,"preview":"dilekçeler bireylerin muhatabına meramını anlattığı yazılı metinlerdir bu metinlerin hukuk kuralları ile belirlenmiş şekil şartları olsun ya da olmasın her dilekçede mutlaka…"},{"id":17,"title":"Cezanın Amacı ve İnfaz","text":"tipe uygun hukuka aykırı kusurlu insan davranışı olarak tanımlanan suç karşılığında uygulanan yaptırıma ceza denir cezalar hürriyeti bağlayıcı nitelikte olabileceği gibi para cezası da olabilir yine hürriyeti bağlayıcı nitelikteki cezalar tek tip olmayıp işlenen suçun özelliğine göre farklı sürelerle belirlenebilir ayrıca belirtmek gerekir ki ceza mutlak suretle bir suçun karşılığı olmak zorunda değildir kabahat niteliğindeki düzene aykırılık eylemleri için de öngörülen yaptırımlar arasında idari para cezaları bulunmaktadır ve bu cezalar da infaz hukukunun konusunu oluşturmaktadır geleneksel olarak cezanın amaçlarını iki grupta toplamak mümkündür birincisi ceza ödetmeye hizmet eder diğer bir deyişle işlenmiş kusurlu fiilin kuralları ihlal etmesine misilleme tepkisidir ikincisi önlemeye hizmet etmektedir yani toplum veya bireyler üzerinde etkili olmak suretiyle suçu önlemeye çalışmaktadır bugün baskın görüş ödetici ve önleyici amaçları bütünleştirmiş bulunan karma görüştür bu bağlamda ceza bir yandan suçluyu topluma uyumlu hale getirmeyi gerekirse toplumdan dışlamayı amaçlarken öte yandan yasada düzenlenmek ve infaz edilmek suretiyle korkutmalıdır gerçekten bugün uzlaştırıcı teoriler geçerli olup bu teorilerin ulaştığı çizgi ceza hukukunun günümüzdeki özel işlevini de ortaya koyar ceza hukukuna özgü amaçlardan ilki toplumsal yaşam yönünden en önemli değerleri özel biçimde korumaktır ceza temel hak ve özgürlükleri sınırlandırmış olduğundan ancak önemli durumlarda ortaya çıkabilir kural olarak örneğin bir sözleşmenin ihlali cezalandırılmaz bu yönüyle ceza hukuku hukuk sisteminin içinde diğer hukuk dallarına yardımcıdır son çaredir bunun zorunlu bir sonucu olarak ceza hukuku yaptırımları arasında da özgürlüğü bağlayıcı ceza son çare olarak görülmelidir genel ve özel önleme ceza hukukunun özel işlevi bakımından önemli rol oynamaktadır genel önlemenin bir işlevi yerine getirdiği muhakkaktır ancak özel önlemenin gerçekleşmesi yani bireyin uslanarak yeniden topluma kazandırılması için infaz konusunda bazı özel düzenlemelere ihtiyaç duyulmaktadır bu nedenle özellikle infaz hukuku temel ilkeleri belirlenmiş ve infaz kurumları yeniden şekillenmiştir gerekli önlem alınsa da cezaevindeki psikolojik durum bireyi farklı eylemlere sevk eder bu durum özellikle kısa süreli cezalarda dikkat çekmektedir","wordCount":299,"preview":"tipe uygun hukuka aykırı kusurlu insan davranışı olarak tanımlanan suç karşılığında uygulanan yaptırıma ceza denir cezalar hürriyeti bağlayıcı nitelikte olabileceği gibi para…"},{"id":18,"title":"Hukukun Temel İşlevleri","text":"hukukun tanımlanması ve doğasının ya da öz niteliğinin kavranması için hukukun temel işlevlerinin bilinmesi zorunludur hukukun temel işlevlerini üç ana başlık altında toplayabiliriz bunlar hukukun düzen sosyal gereksinimleri karşılama ve adalet işlevleridir her ne kadar hukukun tanımlanması konusunda bir görüş birliğinin varlığı söz konusu değilse de hukukun işlevsel açıdan adalete yönelen toplumsal yaşam düzeni olarak tanımlanması mümkündür hukuk kavramının tanımı gereğince düzen adalet ve sosyal gereksinimleri karşılama olmak üzere üç temel işlevi bulunmaktadır buna bağlı olarak hukuk normlarının biçim sosyal olgu değer yargısı olmak üzere üç temel karakteri söz konusudur belirtildiği üzere hukukun üç temel işlevinin analizi hukukun doğasının kavranmasına imkan tanır ancak temel işlevlerin analizi dışında bu işlevler arasındaki çelişkilerin de ortaya konulması zorunludur zira hukukun doğasında mündemiç bulunan bu temel işlevler arasında çatışık bir ilişkiler ağı bulunmaktadır örneğin hukukun düzen işlevi somut hukuksal olayların kendilerine özgü niteliklerini göz ardı eden bir şekillenmeye yönelirken adalet işlevi hakkaniyet ilkesi gereği somut hukuksal olayların özelliklerini dikkate alır hukukun öz niteliğinden kaynaklı bu çelişkilerin tümden ortadan kaldırılması olası değildir ancak bu işlevler arasında bir uyumu ya da bütünlüğü sağlama olasılığı söz konusudur hukukun bu temel işlevleri bağlamında adalet işlevinin temel nihai amacı oluşturduğunun ifade edilmesi gerekmektedir hukukun tanımında olduğu gibi amacının belirlenmesinde de bir görüş birliği söz konusu değildir hukukun amaçları bağlamında düzen güvenlik adalet özgürlük ve eşitlik gibi bazı kavramlar gündeme gelmektedir insanın doğası gereği toplumsal bir varlık oluşu toplumsal yaşam düzenini gerekli kılmaktadır insanlık tarihi boyunca bu ihtiyacın bir yansıması olarak insanlar bir takım kurallar ile sosyal yaşamlarını düzenlemeyi amaçlamıştır bu hedef kapsamında ahlak din örf ve hukuk kuralları toplumsal düzeni sağlamayı amaçlayan kurallar bütünü olarak ortaya çıkmışlardır bu düzenleyici kurallar bütününün en önemlisini oluşturan hukuk öncelikle bir düzen kavramını ifade etmektedir hukuk düzeni belirli bir formda varlık kazanmaktadır düzenin bir gereği olarak form hukukun kendi öz niteliğinin bir parçasını oluşturmaktadır","wordCount":301,"preview":"hukukun tanımlanması ve doğasının ya da öz niteliğinin kavranması için hukukun temel işlevlerinin bilinmesi zorunludur hukukun temel işlevlerini üç ana başlık altında…"},{"id":19,"title":"İspat ve İspat Yükü","text":"ispat bir olayın veya olgunun varlığı ya da yokluğu konusunda hakimin kanaat sahibi olmasına yönelik faaliyet olarak tanımlanabilir bir hususu ispatlamaya çalışmak bu konu hakkında hakimi ikna etmek anlamına gelir bir davada iddia ve savunmaya bağlı olarak karşılıklı iddiaları ispatlamaya yarayan kanıtların toplanarak mahkemeye sunulması tarafların yükümlülüğü altındadır bir davada davacı somut olay bakımından iddiasını dayandırdığı olguları davalı ise savunmasını dayandırdığı olguları ispat etmek zorundadır hukuk hayatında bir olayın kimin tarafından ispat edilmesi gerektiği sorununa ispat yükü denir türk medeni kanununa göre kanunda aksine bir hüküm bulunmadıkça taraflardan her biri hakkını dayandırdığı olguların varlığını ispatla yükümlüdür hükümden anlaşılacağı üzere kural olarak iddia eden iddiasını ispatla yükümlüdür ancak burada yükümlülük değil bir yük vardır diğer bakış açısıyla kişi iddiasını ispat edemezse diğer taraf onun ispatını isteyemez bu genel kuralı takiben ispat yükünün bazı istisnalarının olduğuna işaret edilmiştir istisnalardan bahsetmek gerekirse olağan durumun aksini ispat iddia eden tarafa düşmektedir örneğin kural on sekiz yaşını tamamlamış kişinin tam fiil ehliyetinin bulunmasıdır bu kişinin hukuki bir işlem yapması halinde fiil ehliyetinin bulunduğu kabul edilecek aksini iddia eden iddiasını ispat etmek zorunda kalacaktır herkes tarafından bilinen olayların ispatına gerek bulunmamaktadır bunun aksini iddia eden iddiasını ispatla yükümlüdür ispat yükünün özel olarak kanun hükmüyle belirlendiği durumlarda ispat yükü özel kanun hükmünde yazılı kimseye düşmektedir örneğin borçlar kanunu hükümleri gereği haksız eylemde zararı ispat etmek davacıya aittir kanun birtakım karineler koyarak o karineye dayanan tarafı ispat yükünden kurtarmıştır karine belirli olaydan veya varlığı bilinen olgudan belirli olmayan olay veya varlığı bilinmeyen olgunun çıkarılması anlamına gelmektedir karineler fiili ve kanuni karineler olmak üzere ikiye ayrılmaktadır fiili karineler belirli bir olaydan belirli olmayan bir olay için hakim tarafından çıkartılan sonuçtur kanuni karinelerse bir olaydan belirli olmayan bir olay için kanun tarafından çıkartılan sonuçlardır bazı kanuni karinelerse kesin karine olup aksi ispat edilemez örneğin tapu siciline kayıtlı olan hususların bilinmediği ileri sürülemez","wordCount":302,"preview":"ispat bir olayın veya olgunun varlığı ya da yokluğu konusunda hakimin kanaat sahibi olmasına yönelik faaliyet olarak tanımlanabilir bir hususu ispatlamaya çalışmak…"},{"id":20,"title":"Belge Koruma ve Arşivleme","text":"kurum ve kuruluşlarda üretilen belgelerin korunması da en az belge yönetiminin diğer unsurları kadar önemlidir belgelerin uzun zaman boyunca zarar görmeden korunmasının yanı sıra kurumsal ve belgelenebilecek yapıya uygun bir saklama planının tasarlanması gerekir dosyalar öncelikle güneş ışınları rutubet yangın ve su baskınları gibi tehlikelerden korunmalıdır belgelerin fiziksel özelliğini bozan bazı zararlı etkilerin de mümkün olduğunca azaltılması gerekir bunlar kağıt içindeki asit miktarı bakteri toz haşere gibi zararlı etkenlerden kaynaklanır ayrıca gizli ve önemli belgelerin tahrip olmasının çalınmasının veya kopyalanmasının önüne geçilmesi de son derece önemlidir bu tür belgeler gerekli görüldüğü takdirde ayrı ve güvenli bir yerde tutulmalıdır belgeleri korumanın üç önemli nedeni vardır bunlar belgeleri bilgi kaybına neden olacak her türlü tahrip edici unsura karşı korumak belgelerin kaybolmasını önlemek belgelerin ilk haldeki gibi asli düzenlerinin bozulmasını engellemek şeklinde sıralanabilir işaret edilen bu nedenler belgelerin hem fiziksel olarak korunmaları hem de belgelere erişimin doğru eksiksiz ve hızlı sağlanması ile ilişkilidir kurum ve kuruluşlarda belge yönetiminin son aşaması arşiv çalışmalarıdır kurumların faaliyetlerinin sonucunda ortaya çıkan ve çeşitli kullanım alanları olan belgeler belirli bir süre saklandıktan sonra arşivlerde muhafaza edilir bu bağlamda arşivler kurum ve kuruluşların bilgi depolarıdır arşiv malzemesinin uzun süre güvenli bir ortamda sağlam bir şekilde muhafaza edilebilmesi için arşivleme araçlarına ihtiyaç duyulur arşiv malzemelerinin ne tür kaplarda saklanacağı bunları yerleştirecek raflar dosya dolabı imha makinesi gibi arşivleme araçları da en az arşiv araçları kadar önem taşır plastik veya karton malzemelerden üretilen kutuların içerisine arşivlenecek malzemeler belirli bir düzene göre yerleştirilir arşivlenecek malzemenin dağılmadan toplu bir şekilde saklanması sağlanır arşiv kutularının içerisine koyulan arşiv malzemelerinin içeriği hakkında kutunun dışına bilgiler yazılır arşiv süresi kısa olan ve bir süre sonra imha edilmesi planlanan arşiv aletlerinin istifinde arşiv kutuları tercih edilir bu kutuların sık sık hareket etmesi zarar vereceğinden kalıcı bir şekilde istifine özen gösterilir arşiv malzemesi saklama kutusu ucuzdur hiçbir metal ve kimyasal madde olmadan katlama usulü yapılır arşiv malzemesi bırakıp tekrar rahatça çıkarılabilecek şekilde kapatılır","wordCount":315,"preview":"kurum ve kuruluşlarda üretilen belgelerin korunması da en az belge yönetiminin diğer unsurları kadar önemlidir belgelerin uzun zaman boyunca zarar görmeden korunmasının…"},{"id":21,"title":"Yasal ve İradi Temsil","text":"yasal temsil dava ehliyeti olmayan kişiler için öngörülmüş temsildir ayrıca tüzel kişilerin kendilerini temsile yetkili organı aracılığıyla temsil edilmesi yasal temsil kapsamında değerlendirilir yasal temsilin hangi hallerde mümkün olduğu içeriği ve sona ermesi kanunla belirlenir yasal temsilci temsil ettiği kişi adına hareket eder bu sebeple davanın açılıp açılmayacağına tek başına karar veremez örneğin davanın açılması için izin gerekliyse yasal temsilci izin belgelerini mahkemeye vererek dava açabilir gerekli olan belgelerin mahkemeye verilmemesi durumunda dava açılmamış sayılır türk hukuk sisteminde avukatla temsil zorunlu değildir bu nedenle dava ehliyeti bulunanlar kendi davasını açıp takip edebilir veya atadığı bir temsilci aracılığıyla davasını açabilir ve takip edebilir bu tür durumlarda iradi temsil söz konusu olur iradi temsil tarafların iradelerine dayanan temsildir davanın taraflarından herhangi birisi kendisini temsil edecek kişiye vekalet vererek davayı takip etmek isteyebilir ancak vekalet verilecek kişiler yalnızca baroya kayıtlı avukatlardır kişiler noterde yapacakları işlemle baroya kayıtlı avukatlar arasından bir veya birkaçına vekalet verebilir vekalet temsil yetkisi bakımından genel vekalet ve özel vekalet olmak üzere ikiye ayrılır genel vekalet davada gerekli olan işlemlerin tamamını yapabilme yetkisidir ancak genel vekaleti olan kişilerin vekalet verenin izni olmadan yapamayacağı işlemler de bulunmaktadır hukuk muhakemeleri kanununa göre temsilcilerin sulh olma davanın tamamını ıslah etme hakimi reddetme yemin teklif etme yemin kabul etme gibi bazı işlemleri yapabilmesi açık yetki verilmesiyle mümkündür belirli bir veya birkaç işlemin temsilci aracılığıyla yapılmasına olanak veren vekalet türüne ise özel vekalet denir özel vekaletname olarak düzenlenmiş vekaletnamede temsilcinin yapabileceği işlemler yer aldığı için temsilci bu işlemlerin dışında işlem yapamaz dava devam ederken taraflardan birisinin kendisine yardım etmek üzere üçüncü kişiye davayı haber vermesine davanın ihbarı denir davanın ihbarı genel itibarıyla davaya müdahale değildir nitekim davaya müdahale üçüncü kişinin kendi isteğiyle gerçekleşir mecburi dava arkadaşlığının mevcut olduğu durumlarda davanın ihbarı söz konusu değildir davanın ihbarının ilk koşulu ihbar yapılacak kişinin davanın tarafı olmayan üçüncü kişi olmasıdır ihbarda bulunan tarafın ihbarda bulunmak için herhangi bir makamdan izin almasına gerek yoktur"},{"id":22,"title":"Dava Hakkı ve Taraflar","text":"toplum düzeninin ayakta kalması ve sosyal barışın korunması için kişilerin sahip olduğu hakları hukuk düzeni korumalıdır hukukun tek işlevi kişilerin sahip olduğu hakları düzenlemek değildir hukuk düzeninin bir yandan kişilerin haklarını tanıması diğer yandan kendiliğinden hak almayı yasaklaması sonucu bireysel hakların korunması devletin sorumluluğu altına girmiştir devlet bu sorumluluğu nedeniyle mahkemeler kurmuş ve kişilere dava hakkı tanımıştır dava hakkı bir kişinin hak elde etmek veya sahip olduğu hakkın korunmasını temin amacıyla devletin tarafsız ve bağımsız mahkemelerine başvurma hakkını ifade etmektedir kişinin dava hakkını kullanarak mahkemeye başvurması ve devletin hak dağıtmada harekete geçmesini istemesine dava denilmektedir dava medeni yargılama hukukunda taraf sistemi üzerine kurulmuştur davayı açan kişiye davacı kendisine karşı dava açılan kişiye ise davalı denir karşılıklı uyuşmazlığın bulunduğu çekişmeli bir yargıda hakim davalı ve davacı rolünde olan tarafların olup olmadığını göz önünde bulundurur çünkü çekişmeli yargıda davacı ve davalının olması dava şartlarından biridir dava şartları ise davanın açılması ve dava konusu anlaşmazlık hakkında araştırma yapılıp esas hakkında karar verilmesi için gerekli olan şartlardır tarafın belirtilmesi dava şartı olduğu için dava açılırken davalı tarafının gösterilmesi zorunludur dava açılırken davalı taraf gösterilmemiş ise dava dilekçesi reddedilir çünkü mahkemenin belirtilmemiş tarafı araştırma yükümlülüğü yoktur diğer taraftan dava açılırken dava dilekçesinde birden fazla davalı veya birden fazla davacı gösterilebilir mahkemede taraflar eşit hak ve yetkilere sahiptir buna medeni yargılama hukukunda silahların eşitliği denir bu eşitlik davalı ve davacının mutlak anlamdaki eşitliğini değil şekli anlamdaki eşitliğini ifade eder çünkü davada tarafların üstlendikleri roller nedeniyle birçok farklılık bulunur ancak hakim tarafları dinleyerek sonuca ulaşacaktır çekişmeli davada dava şartı olan davalının ve davacının bulunması çekişmesiz yargı için söz konusu değildir medeni yargılama hukukunun bir alt dalı olan çekişmesiz yargı karşılıklı bir uyuşmazlığın olmadığı ve tarafların yer almadığı yargı türüdür bu yargı türünde taraf kavramı yerine ilgili kavramı mevcuttur çekişmesiz yargılamada birden fazla ilgili bulunabilir hatta bu ilgililer farklı iddialar ve taleplerde bulunabilir bu sebeple çekişmesiz yargıda talep birliği olup olmaması önemli değildir"},{"id":23,"title":"Hukukta Eşya Kavramı","text":"eşya kavramı hukuk dilinde günlük dilde kullanılan eşya kavramından biraz farklılık gösterir günlük dildeki kavram sıklıkla varlıkların fiziksel özelliklerini ifade etmek için kullanılırken hukukta varlıklara fiziksel özelliklerinin yanında işlevsel bir anlam da yüklemektedir hukukta herhangi bir varlığın eşya olarak kabul edilebilmesi için onun sadece fiziki yapısına bakılmaz aynı zamanda ekonomik toplumsal ahlaki işlevine bakılır örneğin tek mısır tanesi hayvanın tek tüyü günlük hayatta fiziksel olarak eşya gibi değerlendirilebilir fakat hukuken bunlar tek başına eşya olarak kabul edilmemektedir çünkü tek mısır tanesinin veya tek hayvan tüyünün insanın herhangi bir ihtiyacını karşılayacak büyüklüğe ekonomik değere veya miktara sahip olduğu iddia edilemez bunların üzerinde bir sanatçının çok küçük boyutlarda işlediği yazı veya resim mevcutsa bu varlıklar hukuken eşya olarak kabul edilecektir bu durumda varlıklarda işlevsel bir farklılığın ortaya çıktığı görülmektedir bu eşyaların sahibi kişilerin bunların sanat eserine dönüştüğünü ekonomik değerlerinin arttığını veya başka eşyalarla değiş tokuş yapılabileceğini iddia edebilecekleri tahmin edilebilir türk medeni kanununda sadece fiziki varlığı olan şeylerin eşya olarak kabul edileceği belirtilmiştir hukuk fiziki varlığı bulunmayan ama ekonomik değeri olan şeyleri de bazı hallerde eşya gibi kabul etmektedir örneğin bazı hakların eşya gibi sayıldığı ve bunların da eşyalarda olduğu gibi satış veya devir konusu olabilmesi mümkündür türk medeni kanununda bir varlığın eşya sayılması için hukuki iradeye elverişli olması gerektiği belirtilmiştir burada kastedilen varlığın yasaklı olmaması gerektiği ve bireysel mülkiyete alınamayacak sınırları olmayan varlıkların eşya olarak sayılamayacağıdır örneğin hukuken satışı yasaklanmış herhangi bir madde ülkenin doğal kaynakları gökyüzü gezegenler eşya hükmünde kabul edilemez bunlar herhangi bir şekilde mülkiyete konu edilemez eşyaların kişisel olmaması kuralına göre insanların vücudu organları ve cesedi eşya olarak kabul edilemez veya bunlar üzerinde herhangi bir hak iddia edilemez insan vücudunun doğal bir parçası haline gelmiş takma organlar da eşya olarak kabul edilemez fakat takma dişe benzer nitelikte vücuttan kolaylıkla çıkarılıp el değiştirebilecek olan protez parçalar insan vücudunun parçası olarak görülmemekte ve eşya olarak sayılmaktadır eşya farklı ölçütler içinde değerlendirilip farklı türlerde ele alınmaktadır"},{"id":24,"title":"Tüzel Kişiliğin Kurulması ve Sona Ermesi","text":"normatif sistem olarak da anılan tescil sistemine göre tüzel kişiliğin kişilik kazanma anı tüzel kişinin kurulması için gerekli olan koşulun yetkili makam tarafından incelenme sonrasıdır yetkili makam tarafından yapılan inceleme sonucunda kuruluş şartlarının yerine getirildiğinin tespit edilmesi halinde tüzel kişiliğe izin çıkar örneğin türk hukukuna göre vakıflar tescil sistemi ile kurulur tüzel kişiliği kurmak isteyen kişilerin herhangi yetkili bir makamdan izin almasına gerek olmayan sistem ise serbest kuruluş sistemi olarak anılır bu sistemde tüzel kişiliğin kazanılması için gerekli olan koşullar mevzuat tarafından daha önceden belirlenmiştir mevzuat tarafından belirlenmiş olan koşulların yerine getirilip getirilmediği herhangi bir makam kontrolünden geçmez bu sebeple serbest kuruluş sisteminde mevzuat tarafından belirlenmiş koşullar yerine getirildiği anda tüzel kişilik kazanılmış olur örneğin siyasi partiler sendikalar ve dernekler serbest kuruluş esasına dayanır tüzel kişiliğin kazanılma anı kadar tüzel kişiliğin sona erme anı da önemlidir çünkü tüzel kişiliğin fiil ehliyetinin veya hak ehliyetinin sona ermesi ancak tüzel kişiliğin son bulmasıyla mümkündür tüzel kişiliğin sonlanması tüzel kişiliğin sona erme nedenlerine göre belirlenir medeni kanunun ve diğer kanunların ilgili hükümlerine göre tüzel kişiliğin sonlanması üç şekilde olmaktadır bunlar kendiliğinden sona erme bir iradeyle sona erme mahkeme kararıyla sona ermedir tüzel kişiliğin kanun veya kuruluş işleminde mevcut belirli nedenlerin gerçekleşmesi sonucu başka işlem veya karara gerek olmadan kanun gereği sona ermesi durumunda tüzel kişilik kendiliğinden sona ermiş kabul edilir infisah veya dağılma olarak ifade edilen durum genellikle tüzel kişiliğin amacını gerçekleştirmesi veya tüzel kişiliğin amacını gerçekleştirmesinin imkansız hale gelmesi durumunda gerçekleşir örneğin belirli süre için kurulmuş tüzel kişiler sürenin dolmasıyla kendiliğinden sona erer tüzel kişiliğin sona erme sebeplerinden diğeriyse fesihtir tüzel kişiliğin iradeyle sona ermesi durumuna örnek olan bu sona erme sebebinde tüzel kişilik yetkili organ veya mahkeme kararı ile sona erebilir yetkili organlardan kasıt ilgili tüzel kişilerin bu konuda karar almaya yetkili organıdır tüzel kişiliği sona erdiren sebeplerden sonuncusu ise mahkeme tarafından verilen karardır kanunda sayılan belirli bir nedenin ortaya çıkmasıyla tüzel kişilik mahkeme kararına dayanılarak sona erdirilebilir"},{"id":25,"title":"Kişilik Kavramı ve Kişilik Hakları","text":"dünya üzerinde gerçekleşen bütün olumlu gelişmeler yalnızca insanın varlığının devam etmesine yönelik etkilere sahiptir günümüzde meydana gelen gelişmelerin yeniliklerin en önemli etkisi bu unsurların insanın kişiliğini geliştirmeye hizmet etmesi ve kişiliğini korumasıdır hukukta kişi hak ve borçlara sahip olabilen varlıktır kişilik kavramı ise dar anlamda ve geniş anlamda olmak üzere iki farklı şekilde tanımlanmaktadır dar anlamda kişilik ile kişi kavramı eş anlamlıdır geniş anlamda kişilik hak ehliyetini fiil ehliyetini kişilik haklarını ve kişisel hal sicillerini kapsamaktadır kişisel haller kişinin kendine özgü bulunan onu diğer insanlardan ayıran nitelikleridir örneğin kişinin erginliği medeni durumu cinsiyeti gibi unsurlar kişisel haller arasında bulunan ve hukuk düzeni tarafından dikkate alınan niteliklerdir kişinin insan onuruna yaraşır bir hayat sürdürebilmesinin olmazsa olmaz şartı onun maddi manevi ve ekonomik bütünlüğü ile kendi varlıkları üzerinde sahip olduğu mutlak haktır kişilik hakkı parayla ölçülemeyen vazgeçilemeyen başkasına devredilmeyen ve mirasçılara geçmeyen bir haktır örneğin bir kişinin şeref ve haysiyeti özgürlüğü aile içi sırları fikri faaliyetleri adı şöhreti gibi unsurlar kişilik hakkı kapsamında olup başkalarına devredilemez niteliktedir kişilik haklarının vazgeçilemez ve devredilemez haklar olduğu medeni kanunun ilgili maddesinde kimse hak ve fiil ehliyetlerinden kısmen de olsa vazgeçemez kimse özgürlüklerinden vazgeçemez veya onları hukuka ya da ahlaka aykırı olarak sınırlayamaz ifadesi ile kesin olarak belirtilmiştir bahsi geçen maddede kişilik haklarının devredilemez nitelikte olduğu vurgulanmış ise de hangi unsurların kişilik hakkı içerisinde yer aldığı açık bir şekilde belirtilmemiştir bu unsurların belirtilmemesinin sebebi insan varlığını oluşturan ve insanın sırf insan olduğu için sahip olduğu değerleri bir bütün olarak belirtmenin zor olmasıdır bir diğer sebep ise sınırsız sayıda olan kişilik haklarının kanun ile sınırlandırılmasının kişilik haklarına doğrudan zarar verecek bir durum olmasıdır hukukta kişilik hakları konusunda sınırlı sayı ilkesi geçerli değildir medeni kanunda sayılmamış ise de hukuk bilimciler kişilik haklarını maddi haklar manevi haklar mesleki haklar ekonomik haklar gibi farklı kategorilerde incelemektedir maddi haklar kişinin vücut bütünlüğüne yönelik hakları iken manevi haklar kişinin onuru ve saygınlığına yönelik haklarıdır"},{"id":26,"title":"İspat Yükü ve Karineler","text":"hukukta önemli olgulardan biri hak sahibi olmak olup bunu ispat ederek ortaya çıkarabilmek aynı derecede önemlidir gerçekte hak sahibi olan birçok kişinin ispat kurallarına dikkat etmemesinden kaynaklı hakkını ispat edemediği bunun sonucunda mağdur olduğu çok fazla örnek bulunmaktadır dolasıyla hak kazanılırken ve kullanılırken ileride durumun nasıl ispat edileceği düşünülmelidir bir hukuki uyuşmazlıkta taraflar her türlü delille hakkını ispat edebilir medeni kanun bu ispat araçlarından resmi belgelere özel bir önem yüklemiştir medeni kanunun ilgili maddesinde kanunda aksine bir hüküm bulunmadıkça taraflardan her biri hakkını dayandırdıkları olguların varlığını ispatla yükümlüdür ifadesi ile iddia edenin ispat etmekle yükümlü olduğu belirtilmiştir bir kişi birisinden alacağı olduğunu iddia ediyorsa bu durumu kişinin ispat etmesi gerekmektedir borçlunun borçlu olmadığını ispat etmesi gerekmez hukuken haklı olduğunu savunan ve tartışma başlatan taraf hakkının dayandığı olayları olguları ispat etmek zorundadır buna karşın diğer taraf da karşı ispat hakkını kullanmakta serbesttir burada önemli olan tartışmayı başlatanın yani haklı olduğunu iddia edenin ispatla yükümlü olmasıdır örneğin evlilik birliğinin temelinden sarsılması iddiasıyla dava açan yani hukuken tartışmayı başlatan davacı eş bu evliliğin ne şekilde sarsıldığını ispat etmek zorundadır diğer eşin evliliğin sarsılmadığını ispat etme yükümlülüğü bulunmamaktadır ancak taraflar kendi iddialarını ispat etme hakkına sahiptir toplum yaşamının daha rahat ve güvenli hale gelmesi hukuk kurallarıyla oldukça ilgilidir bunun için kanunlar bazı kurallara istisnalar getirerek insanların hukuki ilişkilerini kolaylaştırmak ister ispat yüküyle ilgili kural iddia edenin ispat etmesi olduğu halde bazı durumlarda kanun olağan genel doğruları hukuken doğru olarak varsaymaktadır hukuken doğruluğu kabul edilen bu türden varsayımlara karine denir örneğin medeni kanuna göre yaş küçüklüğü akıl hastalığı akıl zayıflığı sarhoşluk ya da bunlara benzer sebeplerden biriyle akla uygun biçimde davranma yeteneğinden yoksun olmayan herkes kanuna göre ayırt etme gücüne sahiptir buna göre medeni kanunda sıralanan durumların dışında kalan herkesin ayırt etme gücüne sahip olduğu karinesi benimsenmiştir dolayısıyla birinin ayırt etme gücünün olmadığını düşünen kişi bunu ispat etmelidir"},{"id":27,"title":"Kamu Hukuku ve Özel Hukuk","text":"kamu gücüne ve otoritesine sahip olan çeşitli devlet kurumları ve kuruluşlarının bu otoriteye tabi kişilerle veya birbirleriyle olan ilişkilerini düzenleyen hukuk kurallarına kamu hukuku denir insanların ve oluşturdukları toplulukların eşit şarta ve yetkilere tabi özgür kimseler olarak kendi aralarındaki ilişkilerini düzenleyen hukuk kuralları ise özel hukuk olarak tanımlanmaktadır kamu hukukunun en temel niteliği bu hukuk alanına giren ilişkilerde tarafların eşit olmaması kamu yararının temsilcisi konumundaki devletin ve diğer kamu tüzel kişilerinin üstün konumda bulunmasıdır bu konumları onlara tek taraflı olarak ilişkinin kapsamını ve içeriğini belirleme imkanı vermektedir özel hukuku karma hukuk ve kamu hukukundan ayrıştıran en önemli özellik bu alandaki hukuk ilişkilerinin eşitlik ve irade serbestisi ilkesine dayanmasıdır hukukta asıl olan bireylerin özgürlüklerinin ve haklarının güvence altına alınmasıdır kamu hukuku özel hukukun hizmetinde ve onun üzerinde koruyucu olmalıdır tarihsel açıdan bakıldığında anayasa hukuku idare hukuku ve ceza hukukunun da birey hak ve özgürlüklerini korumak üzere geliştirildikleri görülmektedir anayasal metinler yöneticilerin siviller üzerindeki baskılarını sınırlandırma bunu en aza indirme mücadelelerinin sonucudur aslında kamu hukukunun da karma hukukun ve özel hukukun da asıl gayesi birey hak ve özgürlüklerini korumaktır günümüzde özel hukuk ve kamu hukuku bundan dolayı gittikçe birbirine daha çok yaklaşmaktadır fakat bu açıdan bakılsa da gerek kamu hukukunun gerekse karma hukukun ve bunların alt dallarının özel hukuktan ayrılmış başlı başına birer hukuk dalı olduğu görülmektedir kişilerin birbirleriyle olan ilişkilerini eşitlik ve irade serbestisi ilkesi doğrultusunda düzenleyen özel hukuk kuralları konuları ve özellikleri itibarıyla birbirinden oldukça farklıdır yıllar içerisinde toplumsal hayatta iletişimde teknolojide meydana gelen değişimler birçok yeni hukuki problemleri de beraberinde getirmiştir bu karmaşık hukuk ilişkilerini sadece özel hukuk olarak tanımlamak yetersiz kalmaya başlamıştır özel hukuk bir üst kavram olarak kalması şartıyla kendi içinde çeşitli dallara ayrılmıştır örneğin daha öncesinde medeni hukukun parçası olan borçlar hukuku şimdilerde başlı başına hukukun dalı haline gelmiştir önceden özel hukuk içinde sayılan fikir hukuku artık karma hukuk içinde sayılmaktadır özel hukukun alt dalları farklı kaynaklarda farklı şekilde sayılabilmektedir"},{"id":28,"title":"Kitle İletişim Araçları","text":"bilgi akışını sağlayan yazılı sesli veya görsel araçlara kitle iletişim araçları denir bu akış bireyden çoğula veya çoğuldan bireye doğrudur kitle iletişim araçlarının belirleyici özelliği bir mesajı aynı anda çok sayıda kişiye ulaştırmasıdır ülkemizde sıklıkla kullanılan kitle iletişim araçlarının başında televizyon gelir televizyonun hemen hemen herkesin evinde bulunması ücretsiz olması ve her kitleye hitap etmesi bunun ana nedenleri arasındadır herhangi bir toplumsal sorunun çözümünde toplumun geneline ulaşmak onları mevcut sorun hakkında yüz yüze bilgilendirmek oldukça zordur ancak kitle iletişim araçlarını kullanarak çok sayıda insana ulaşmak onları bilgilendirmek ve onların görüşlerini almak daha kolaydır kitle iletişim araçları bu kolaylığının yanı sıra kitleyi olumsuz etkileme ve yönlendirme gibi özelliklere de sahiptir kitle iletişim araçları yapısal özellikleri nedeniyle farklı kitleler tarafından tercih edilmektedir örneğin gazete tek başına ve tüketicinin genel veya özel düşünceleri duyguları ve davranışlarında ölçü olarak değerlendirdiği gruplara danışılmadan hızlı okunan kitle iletişim aracıdır gazete günlük haberleri gelişmeleri öğrenmek için alınır gazetenin bir kere okunması yeterlidir ancak anlaşılmayan konular olunca tekrar okuma şansı vardır dergi evlerde iş yerlerinde bir haftadan daha uzun süre durabilir dergi birkaç kere okunabilir çünkü dergide yazılanlar defalarca okunabilir ve referans gruplarıyla tartışılabilir dergiler özellikle belli konularda ayrıntılı araştırmaları içerdiği için başvuru aracı olarak kullanılabilir radyo ise gazete ve dergiden çok daha farklı bir kitle iletişim aracıdır radyoda sade açık ve tekrarlanan bir metin ses yoluyla kitleye ulaştırılır metnin içeriği ve ses tonlaması gibi özellikler kitle üzerinde etkili rol oynar ama sesli iletilerin hızlı unutulma riskleri vardır televizyonda hareketli görüntü ve ses vardır ancak televizyon görüntüsü yanılsamadır gerçekte görüntü yoktur küçük noktaların yoğunluklarıyla oluşan resim insan zihninde önceden tanımlanan bilgilerle çakıştırılır ve bu bilgiler algılanıp anlam kazanır yarım görüntülerin diğer yarısını zihin tamamlar zihin mekanik olarak çalışır ancak gazete okurken olduğu gibi kod çözmeyle uğraşmaz eskiden izleyicinin anında çözümleme yapması gerekirken yeni teknoloji ile artık televizyon yayınları internet üzerinden izlenip kayıt edilebilmektedir"},{"id":29,"title":"Fiil Ehliyeti Türleri","text":"ayırt etme gücüne sahip ve ergin olup kısıtlı olmayan kişiler tam ehliyetliler grubuna girer tam ehliyetliler hiçbir izne gerek olmaksızın kendi iradeleriyle hukuki işlemleri gerçekleştirebilirler borç altına girebilirler yaptıkları hukuka aykırı hareketlerden de sorumlu olacaklardır kendi haklarını korumak için dava açabilirler ayırt etme gücüne sahip olmayan herkes tam ehliyetsizdir ayırt etme gücüne sahip olmayan kişinin kısıtlı olup olmadığına veya ergin olup olmadığına bakılmaksızın tam ehliyetsiz olduğu söylenebilir doğruyla yanlışı ayırt edebilecek zeka seviyesine sahip olmayan kişilere üç yaşındaki çocuk veya elli yaşındaki akıl hastası örnek olarak verilebilir tam ehliyetsizler fiil ehliyetine sahip değillerdir tam ehliyetsiz kişiler ayırt etme gücüne sahip olmadıklarından dolayı evlenemezler ayrıca tam ehliyetsizler hukuki işlem yapamazlar bu yaptıkları hukuki işlem geçersiz sayılır bu kişilerin hukuki işlemlerini anne babası veya ayırt etme gücü olmayanlara hukuki işlemlerde onları temsil etmek ve menfaatlerini korumak için mahkeme tarafından atanan yasal temsilciler yürütür ancak mahkemece atanan vasiler tam ehliyetsiz kişiler adına bazı hukuki işlemleri yapamazlar bu işlemlere örnek vermek gerekirse kefil olmak vakıf kurmak ve bağış yapmaktır tam ehliyetsiz sayılan akıl hastaları başkalarının malına verdiği zarardan sorumlu olmazlar yaptıklarından dolayı bu kişilere ceza verilemez ancak akıl hastalarının kusursuz sorumluluğu söz konusu olabilir yani başkalarının malına zarar veren akıl hastasının ekonomik durumunun iyi olması halinde mahkeme tarafından sebep olduğu zararları ödemesine hükmedilebilir ancak ceza verilemez normalde tam ehliyetliler bazen dış etkenlerle tam ehliyetsiz hale gelebilir buna sarhoşluk örnek verilebilir kişi sarhoşken ayırt etme gücüne sahip olmayacağından dolayı tam ehliyetsizdir iradeleriyle sarhoş olan kişiler ayırt etme gücüne sahip olmasalar bile yaptıkları hukuka aykırı eylemlerden dolayı sorumludurlar örneğin kişi kendi iradesiyle sarhoş olup başkasının arabasına zarar vermesi halinde hem ceza almak hem de verdiği zararın karşılığını ödemek zorunda kalır kişi kendi iradesi dışında sarhoş olduğunu ispatlarsa ceza yaptırımı uygulanmaz sınırlı ehliyetli tam ehliyetli şartlarını taşıdığı halde ehliyeti sınırlanan kimsedir ayırt etme gücüne sahip ve ergin olup kısıtlı olmayan kişiler yani tam ehliyetli şartlarını taşıyıp da kendilerine yasal danışman atanan kişilerdir"},{"id":30,"title":"Hak ve Hukuk Kavramı","text":"hak kavramı hukukla ilgili temel kavramlardan biridir adalet ve hukuka uygunluk anlamlarına gelen hak kelimesi arapça hukuk kelimesinin tekil halidir verilmiş bir emekten dolayı maddi ve manevi yetkidir hak yasalar ve anlaşmaların insana tanıdığı yetkilerin toplamıdır kişiler haklarını kullanıp kullanmama iradesine sahiptirler bir hakkın kullanımı ise medeni kanunda belirtildiği üzere dürüstlük ilkesi dahilinde olmalıdır hak sahipleri özel veya tüzel kişiler olabilir sağ olarak doğmak koşuluyla ana rahmine ilk düştüğü andan itibaren insanlar hak ehliyetini kazanırlar haklar kanunlarla düzenlenerek koruma altına alınırlar haklar aslında hukuk kurallarına dayanır toplum içinde yaşayan herkesin üstlenmesi gereken belli başlı rolleri bulunur aynı zamanda devletler ve uluslararası kuruluşlar tarafından güvence altına alınan haklar da bulunmaktadır din ve vicdan hürriyeti düşünce hürriyeti özel hayatın gizliliği hakları sahip olduğumuz haklardandır kişilerin hukuk düzeni tarafından korunan menfaatlerini ifade eden hak kavramı hukuk kavramı ile birleşiktir bilimsel bir disiplin sistemi olarak hukuk kişiler arası ilişkileri kişiler ile devlet veya devleti oluşturan kurumlar arası ilişkileri ve devlet ile devletler arası ilişkileri düzenleyen kurallar bütünüdür hukuk kişilere yetki verebileceği gibi yaptırım da uygulayabilir ceza yaptırımı yasaya ve kurala aykırı davranılması halinde hukuk düzenince öngörülen sonuçtur yaptırımın amacı ise kişilerin hukuka uygun davranmasını sağlamak ve toplumsal düzene aykırı davranışın meydana getirdiği olumsuz sonuçları önlemektir örneğin trafikte kırmızı ışıkta durması gereken bir aracın yoluna devam etmesi halinde aracı kullanan kişiye ve araç sahibine trafik cezası yaptırımı uygulanması borcunu zamanında ödemeyen kişinin malına hukuki yollarla el konularak alacaklıya hakkın verilmesi bir mala zarar veren kişiye bu malın değerinin ödettirilmesi gibi hukuk sisteminin en önemli özelliği yasaların açık anlaşılır ve kesin olmasıdır yazının icat edilmesinden sonra bütün yasalar yazılı hale getirilmiştir yasal kurallar sistemli şekilde toplanmış açıklık ve kesinlik kazanarak kolayca başvurulacak kaynak haline getirilmiştir hukuk gelişirken birtakım esaslar üzerinde durulur bütün hukuk kurallarının amacı kendine yapılmasını istemediğin bir şeyi başkasına da yapmamak üzerine kuruludur zaten insanlar huzur ve güven içinde yaşamak için hukuka ihtiyaç duymuşlardır ve hukuk herkes için vardır"}];
+const TEST_SECONDS = 180;
+const TARGET_CORRECT_WORDS = 90;
+const HISTORY_KEY = "katiplikTypingHistoryV1";
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/meeyrpjb";
+
+const $ = (id) => document.getElementById(id);
+const screens = { home: $("homeScreen"), exam: $("examScreen"), result: $("resultScreen") };
+let selectedText = null;
+let timeLeft = TEST_SECONDS;
+let timerId = null;
+let startedAt = null;
+let examFinished = false;
+let lastAnalysis = null;
+let lastFinishWasAutomatic = false;
+let emailSending = false;
+
+function showScreen(name) {
+  Object.entries(screens).forEach(([key, el]) => el.classList.toggle("hidden", key !== name));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
+  catch { return []; }
+}
+function saveAttempt(attempt) {
+  try {
+    const history = getHistory();
+    history.unshift(attempt);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0,100)));
+  } catch {
+    // Bazı özel/gizli tarayıcı oturumlarında yerel depolama kapalı olabilir.
+  }
+}
+function bestFor(textId) {
+  return getHistory().filter(a => a.textId === textId).sort((a,b)=>b.correct-a.correct)[0] || null;
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>'"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[ch]));
+}
+
+function renderTextCards(filter="") {
+  const query = filter.trim().toLocaleLowerCase("tr-TR");
+  const list = TEXTS.filter(item => !query || (`${item.id} ${item.title} ${item.text}`).toLocaleLowerCase("tr-TR").includes(query));
+  $("textGrid").innerHTML = list.map(item => {
+    const best = bestFor(item.id);
+    return `<article class="text-card">
+      <div class="card-top"><span class="number-badge">${item.id}</span><span class="word-count">${item.wordCount} kelime</span></div>
+      <h3>${escapeHTML(item.title)}</h3>
+      <p>${escapeHTML(item.preview)}</p>
+      <div class="card-foot">
+        <span class="best-score">${best ? `En iyi: <strong>${best.correct} doğru</strong>` : "Henüz deneme yok"}</span>
+        <button class="btn btn-primary choose-text" data-id="${item.id}">Çalış</button>
+      </div>
+    </article>`;
+  }).join("");
+  $("emptyState").classList.toggle("hidden", list.length > 0);
+  document.querySelectorAll(".choose-text").forEach(btn => btn.addEventListener("click", () => prepareExam(Number(btn.dataset.id))));
+}
+
+function prepareExam(id) {
+  selectedText = TEXTS.find(t => t.id === id);
+  if (!selectedText) return;
+  resetExamState();
+  $("examNumber").textContent = selectedText.id;
+  $("examTitle").textContent = selectedText.title;
+  $("examMeta").textContent = `${selectedText.wordCount} kelime · Metin ${selectedText.id}`;
+  renderLiveSource("");
+  $("startTitle").textContent = `Metin ${selectedText.id}: ${selectedText.title}`;
+  $("startOverlay").classList.remove("hidden");
+  showScreen("exam");
+}
+
+function resetExamState() {
+  clearInterval(timerId);
+  timerId = null;
+  timeLeft = TEST_SECONDS;
+  startedAt = null;
+  examFinished = false;
+  $("typingArea").value = "";
+  $("typingArea").disabled = true;
+  $("finishButton").disabled = true;
+  $("finishTopButton").disabled = true;
+  $("liveWords").textContent = "0 kelime yazıldı";
+  $("liveCheckSummary").textContent = "Canlı kontrol hazır";
+  if (selectedText) renderLiveSource("");
+  $("examStateLabel").textContent = "Hazır";
+  $("timer").classList.remove("warning");
+  updateTimer();
+}
+
+function startExam() {
+  $("startOverlay").classList.add("hidden");
+  $("typingArea").disabled = false;
+  $("finishButton").disabled = false;
+  $("finishTopButton").disabled = false;
+  $("examStateLabel").textContent = "Süre işliyor";
+  startedAt = Date.now();
+  $("typingArea").focus();
+  timerId = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+    timeLeft = Math.max(0, TEST_SECONDS - elapsed);
+    updateTimer();
+    if (timeLeft <= 0) finishExam(true);
+  }, 250);
+}
+
+function updateTimer() {
+  const min = Math.floor(timeLeft / 60);
+  const sec = timeLeft % 60;
+  $("timer").textContent = `${String(min).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+  $("timer").classList.toggle("warning", timeLeft <= 30 && timeLeft > 0);
+}
+
+function tokenize(text) {
+  const clean = text.normalize("NFC").trim();
+  return clean ? clean.split(/\s+/) : [];
+}
+function normalizedWord(word) {
+  return word.normalize("NFC").toLocaleLowerCase("tr-TR");
+}
+
+
+// Girilmiş kelimeleri, metnin yalnızca ulaşılan bölümüne hizalar.
+// Böylece henüz yazılmamış sonraki kelimeler yanlışlıkla "atlanmış" görünmez.
+function alignLivePrefix(referenceWords, typedWords) {
+  const n = referenceWords.length, m = typedWords.length;
+  const dp = Array.from({length:n+1}, () => new Uint16Array(m+1));
+  for (let i=0;i<=n;i++) dp[i][0]=i;
+  for (let j=0;j<=m;j++) dp[0][j]=j;
+
+  for (let i=1;i<=n;i++) {
+    const ref = normalizedWord(referenceWords[i-1]);
+    for (let j=1;j<=m;j++) {
+      const cost = ref === normalizedWord(typedWords[j-1]) ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i-1][j] + 1,
+        dp[i][j-1] + 1,
+        dp[i-1][j-1] + cost
+      );
+    }
+  }
+
+  // Bütün yazılan kelimeler kullanılsın; kaynak metnin en uygun ön ekinde durulsun.
+  let endRef = 0;
+  let bestCost = dp[0][m];
+  for (let i=1;i<=n;i++) {
+    if (dp[i][m] < bestCost || (dp[i][m] === bestCost && i > endRef)) {
+      bestCost = dp[i][m];
+      endRef = i;
+    }
+  }
+
+  const ops = [];
+  let i=endRef, j=m;
+  while (i>0 || j>0) {
+    if (i>0 && j>0) {
+      const same = normalizedWord(referenceWords[i-1]) === normalizedWord(typedWords[j-1]);
+      const cost = same ? 0 : 1;
+      if (dp[i][j] === dp[i-1][j-1] + cost) {
+        ops.push({
+          type:same ? "correct" : "wrong",
+          reference:referenceWords[i-1],
+          typed:typedWords[j-1],
+          referenceIndex:i-1,
+          typedIndex:j-1
+        });
+        i--; j--; continue;
+      }
+    }
+    if (i>0 && dp[i][j] === dp[i-1][j] + 1) {
+      ops.push({type:"missing", reference:referenceWords[i-1], typed:null, referenceIndex:i-1, typedIndex:null});
+      i--; continue;
+    }
+    ops.push({type:"extra", reference:null, typed:typedWords[j-1], referenceIndex:i, typedIndex:j-1});
+    j--;
+  }
+
+  return {ops:ops.reverse(), endRef};
+}
+
+function splitLiveInput(value) {
+  const normalized = value.normalize("NFC");
+  const hasTrailingSpace = /\s$/.test(normalized);
+  const words = normalized.trim() ? normalized.trim().split(/\s+/) : [];
+  if (hasTrailingSpace || words.length === 0) {
+    return {committedWords:words, partialWord:""};
+  }
+  return {committedWords:words.slice(0,-1), partialWord:words.at(-1)};
+}
+
+function renderLiveSource(typedValue) {
+  if (!selectedText) return;
+  const referenceWords = tokenize(selectedText.text);
+  const {committedWords, partialWord} = splitLiveInput(typedValue);
+  const alignment = alignLivePrefix(referenceWords, committedWords);
+  const states = Array.from({length:referenceWords.length}, () => ({type:"untouched"}));
+  const counts = {correct:0, wrong:0, missing:0, extra:0};
+
+  alignment.ops.forEach(op => {
+    counts[op.type]++;
+    if (op.referenceIndex != null && op.referenceIndex < states.length && op.type !== "extra") {
+      states[op.referenceIndex] = {type:op.type, typed:op.typed};
+    }
+  });
+
+  let currentIndex = alignment.endRef;
+  let currentState = null;
+  if (partialWord && currentIndex < referenceWords.length) {
+    const expected = normalizedWord(referenceWords[currentIndex]);
+    const typed = normalizedWord(partialWord);
+    if (expected.startsWith(typed)) {
+      currentState = typed === expected ? "current-complete" : "current";
+      if (typed === expected) counts.correct++;
+    } else {
+      currentState = "current-error";
+      counts.wrong++;
+    }
+  } else if (partialWord) {
+    counts.extra++;
+  }
+
+  const pieces = referenceWords.map((word, index) => {
+    const state = states[index];
+    let className = "source-word";
+    let content = escapeHTML(word);
+
+    if (state.type === "correct") className += " live-correct";
+    else if (state.type === "wrong") className += " live-wrong";
+    else if (state.type === "missing") className += " live-missing";
+
+    if (index === currentIndex && partialWord) {
+      if (currentState === "current-error") {
+        className += " live-current-error";
+      } else if (currentState === "current" || currentState === "current-complete") {
+        className += currentState === "current-complete" ? " live-correct" : " live-current";
+        const typedLength = Array.from(partialWord).length;
+        const chars = Array.from(word);
+        content = `<span class="typed-chars">${escapeHTML(chars.slice(0,typedLength).join(""))}</span>${escapeHTML(chars.slice(typedLength).join(""))}`;
+      }
+    } else if (!partialWord && index === currentIndex && typedValue.trim()) {
+      className += " live-next";
+    }
+
+    return `<span class="${className}" data-source-index="${index}">${content}</span>`;
+  });
+
+  $("sourceText").innerHTML = pieces.join(" ");
+  $("liveCheckSummary").textContent = `Canlı: ${counts.correct} doğru · ${counts.wrong} hatalı · ${counts.missing} atlanan${counts.extra ? ` · ${counts.extra} fazla` : ""}`;
+
+  const active = $("sourceText").querySelector(
+    currentIndex < referenceWords.length ? `[data-source-index="${currentIndex}"]` : ".source-word:last-child"
+  );
+  if (active) {
+    const container = $("sourceText");
+    const top = active.offsetTop;
+    const bottom = top + active.offsetHeight;
+    if (top < container.scrollTop + 55 || bottom > container.scrollTop + container.clientHeight - 55) {
+      container.scrollTo({top:Math.max(0, top - container.clientHeight * .35), behavior:"smooth"});
+    }
+  }
+}
+
+// Word-level Levenshtein alignment. It distinguishes substitutions, omissions and extra words.
+function alignWords(referenceWords, typedWords) {
+  const n = referenceWords.length, m = typedWords.length;
+  const dp = Array.from({length:n+1}, () => new Uint16Array(m+1));
+  for (let i=0;i<=n;i++) dp[i][0]=i;
+  for (let j=0;j<=m;j++) dp[0][j]=j;
+  for (let i=1;i<=n;i++) {
+    const r = normalizedWord(referenceWords[i-1]);
+    for (let j=1;j<=m;j++) {
+      const cost = r === normalizedWord(typedWords[j-1]) ? 0 : 1;
+      dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+cost);
+    }
+  }
+  const ops=[];
+  let i=n,j=m;
+  while(i>0 || j>0) {
+    if(i>0 && j>0) {
+      const same = normalizedWord(referenceWords[i-1]) === normalizedWord(typedWords[j-1]);
+      const cost = same ? 0 : 1;
+      if(dp[i][j] === dp[i-1][j-1]+cost) {
+        ops.push({type:same?"correct":"wrong", reference:referenceWords[i-1], typed:typedWords[j-1]}); i--;j--;continue;
+      }
+    }
+    if(i>0 && dp[i][j] === dp[i-1][j]+1) { ops.push({type:"missing", reference:referenceWords[i-1], typed:null}); i--;continue; }
+    ops.push({type:"extra", reference:null, typed:typedWords[j-1]}); j--;
+  }
+  return ops.reverse();
+}
+
+function analyze(referenceText, typedText, usedSeconds) {
+  const referenceWords = tokenize(referenceText);
+  const typedWords = tokenize(typedText);
+  const ops = alignWords(referenceWords, typedWords);
+  const counts = {correct:0,wrong:0,missing:0,extra:0};
+  let streak=0,longestStreak=0,maxMissingRun=0,missingRun=0;
+  ops.forEach(op => {
+    counts[op.type]++;
+    if(op.type === "correct") { streak++; longestStreak=Math.max(longestStreak,streak); missingRun=0; }
+    else { streak=0; if(op.type === "missing") { missingRun++; maxMissingRun=Math.max(maxMissingRun,missingRun); } else missingRun=0; }
+  });
+  const typedCount = typedWords.length;
+  const accuracy = typedCount ? counts.correct/typedCount*100 : 0;
+  const errorRate = typedCount ? (counts.wrong+counts.extra)/typedCount*100 : 0;
+  const minutes = Math.max(usedSeconds,1)/60;
+  return {...counts, typedCount, referenceCount:referenceWords.length, accuracy, errorRate,
+    correctWpm:counts.correct/minutes, rawWpm:typedCount/minutes, longestStreak, maxMissingRun, ops, usedSeconds};
+}
+
+function finishExam(auto=false) {
+  if (examFinished) return;
+  examFinished = true;
+  clearInterval(timerId);
+  timerId = null;
+  const elapsed = startedAt ? Math.min(TEST_SECONDS, Math.max(1, Math.round((Date.now()-startedAt)/1000))) : TEST_SECONDS;
+  const usedSeconds = auto ? TEST_SECONDS : elapsed;
+  $("typingArea").disabled = true;
+  $("finishButton").disabled = true;
+  $("finishTopButton").disabled = true;
+  lastFinishWasAutomatic = auto;
+  lastAnalysis = analyze(selectedText.text, $("typingArea").value, usedSeconds);
+  saveAttempt({textId:selectedText.id, title:selectedText.title, date:new Date().toISOString(), correct:lastAnalysis.correct, typed:lastAnalysis.typedCount, accuracy:lastAnalysis.accuracy});
+  renderResults(lastAnalysis);
+  showScreen("result");
+  sendResultsToEmail();
+}
+
+function requestManualFinish(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  if (examFinished || !selectedText) return;
+  if (!startedAt) {
+    toast("Önce denemeyi başlatın.");
+    return;
+  }
+  finishExam(false);
+}
+
+function addCheck(type, title, detail) {
+  return `<div class="check ${type}"><span class="check-icon">${type==="ok"?"✓":type==="no"?"×":"!"}</span><div><strong>${escapeHTML(title)}</strong><p>${escapeHTML(detail)}</p></div></div>`;
+}
+
+function renderResults(a) {
+  const targetReached = a.correct >= TARGET_CORRECT_WORDS;
+  const errorOK = a.errorRate <= 40;
+  const omissionOK = a.missing < 14;
+  const practicePass = targetReached && errorOK && omissionOK;
+  $("resultStatus").textContent = practicePass ? "Hedef koşulları karşılandı" : "Geliştirilecek noktalar var";
+  $("resultHeadline").textContent = `${a.correct} doğru kelime yazdınız`;
+  $("resultSummary").textContent = `Metin ${selectedText.id} denemesinde ${formatDuration(a.usedSeconds)} süre kullandınız. Toplam ${a.typedCount} kelimenin ${a.correct} tanesi metinle birebir eşleşti.`;
+  const accuracyRounded=Math.round(a.accuracy);
+  $("accuracyValue").textContent = `${accuracyRounded}%`;
+  $("accuracyRing").style.setProperty("--progress", `${Math.min(100,accuracyRounded)}%`);
+  $("correctMetric").textContent=a.correct;
+  $("wrongMetric").textContent=a.wrong;
+  $("missingMetric").textContent=a.missing;
+  $("extraMetric").textContent=a.extra;
+  $("typedMetric").textContent=a.typedCount;
+  $("correctWpmMetric").textContent=Math.round(a.correctWpm);
+  $("errorRateMetric").textContent=`${a.errorRate.toFixed(1)}%`;
+  $("streakMetric").textContent=a.longestStreak;
+  $("checkList").innerHTML = [
+    addCheck(targetReached?"ok":"no", "90 doğru kelime hedefi", targetReached ? `Hedefi ${a.correct-TARGET_CORRECT_WORDS} kelimeyle geçtiniz.` : `Hedef için ${TARGET_CORRECT_WORDS-a.correct} doğru kelime daha gerekiyor.`),
+    addCheck(errorOK?"ok":"no", "Yüzde 40 hata oranı sınırı", errorOK ? `Hata oranınız %${a.errorRate.toFixed(1)}.` : `Hata oranınız %${a.errorRate.toFixed(1)} ile uyarı sınırının üzerinde.`),
+    addCheck(omissionOK?"ok":"warn", "Toplam kelime atlama kontrolü", omissionOK ? `${a.missing} kelime atlandı.` : `${a.missing} kelime atlandı; 14 ve üzeri atlama anlam bütünlüğü açısından risklidir.`),
+    addCheck(a.extra===0?"ok":"warn", "Tekrar ve fazladan kelime", a.extra===0 ? "Fazladan veya tekrar edilen kelime bulunmadı." : `${a.extra} fazladan ya da tekrar edilmiş kelime tespit edildi.`),
+    addCheck(a.wrong===0?"ok":"warn", "Yazım hataları", a.wrong===0 ? "Birebir yanlış yazılmış kelime bulunmadı." : `${a.wrong} kelime farklı veya hatalı yazıldı.`)
+  ].join("");
+  $("comparison").innerHTML = a.ops.map(op => {
+    if(op.type==="correct") return `<span class="word correct" title="Doğru">${escapeHTML(op.typed)}</span> `;
+    if(op.type==="wrong") return `<span class="word wrong" title="Yazılan: ${escapeHTML(op.typed)} | Doğrusu: ${escapeHTML(op.reference)}">${escapeHTML(op.typed)} → ${escapeHTML(op.reference)}</span> `;
+    if(op.type==="missing") return `<span class="word missing" title="Atlanan kelime">[${escapeHTML(op.reference)}]</span> `;
+    return `<span class="word extra" title="Fazladan yazılan kelime">+${escapeHTML(op.typed)}</span> `;
+  }).join("");
+}
+
+
+function updateEmailReport(state, title, detail, allowRetry=false) {
+  const box = $("emailReport");
+  box.className = `email-report ${state}`;
+  $("emailReportTitle").textContent = title;
+  $("emailReportText").textContent = detail;
+  $("resendEmailButton").classList.toggle("hidden", !allowRetry);
+}
+
+function buildErrorDetail(a) {
+  const details = a.ops
+    .filter(op => op.type !== "correct")
+    .map(op => {
+      if (op.type === "wrong") return `Yanlış: “${op.typed}” → “${op.reference}”`;
+      if (op.type === "missing") return `Atlanan: “${op.reference}”`;
+      return `Fazladan: “${op.typed}”`;
+    });
+  return details.length ? details.join("\n") : "Hata bulunmadı.";
+}
+
+function buildFormspreePayload() {
+  const a = lastAnalysis;
+  const completedAt = new Intl.DateTimeFormat("tr-TR", {
+    dateStyle:"full",
+    timeStyle:"medium"
+  }).format(new Date());
+
+  return {
+    "_subject": `Katiplik denemesi - Metin ${selectedText.id} - ${a.correct} doğru kelime`,
+    "Metin numarası": `Metin ${selectedText.id}`,
+    "Metin başlığı": selectedText.title,
+    "Tarih ve saat": completedAt,
+    "Bitiş şekli": lastFinishWasAutomatic ? "3 dakikalık süre doldu" : "Sınav kullanıcı tarafından erken durduruldu",
+    "Kullanılan süre": formatDuration(a.usedSeconds),
+    "Doğru kelime": String(a.correct),
+    "Yanlış kelime": String(a.wrong),
+    "Atlanan kelime": String(a.missing),
+    "Fazladan kelime": String(a.extra),
+    "Toplam yazılan kelime": String(a.typedCount),
+    "Doğru kelime / dakika": String(Math.round(a.correctWpm)),
+    "Yazım doğruluğu": `%${a.accuracy.toFixed(1)}`,
+    "Hata oranı": `%${a.errorRate.toFixed(1)}`,
+    "En uzun doğru seri": String(a.longestStreak),
+    "90 doğru kelime hedefi": a.correct >= TARGET_CORRECT_WORDS ? "Karşılandı" : "Karşılanmadı",
+    "Hata ayrıntıları": buildErrorDetail(a),
+    "Kullanıcının yazdığı metin": $("typingArea").value.trim() || "Metin yazılmadı."
+  };
+}
+
+function submitWithHiddenForm(payload) {
+  let frame = $("formspreeFallbackFrame");
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.id = "formspreeFallbackFrame";
+    frame.name = "formspreeFallbackFrame";
+    frame.title = "Formspree gönderim çerçevesi";
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+  }
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = FORMSPREE_ENDPOINT;
+  form.target = frame.name;
+  form.style.display = "none";
+
+  Object.entries(payload).forEach(([name, value]) => {
+    const field = document.createElement("textarea");
+    field.name = name;
+    field.value = value;
+    form.appendChild(field);
+  });
+
+  document.body.appendChild(form);
+  form.submit();
+  setTimeout(() => form.remove(), 1500);
+}
+
+async function sendResultsToEmail() {
+  if (!selectedText || !lastAnalysis || emailSending) return;
+  emailSending = true;
+  updateEmailReport(
+    "sending",
+    "Sonuç e-postası gönderiliyor",
+    "Formspree bağlantısı kuruluyor. Bu işlem birkaç saniye sürebilir."
+  );
+
+  const payload = buildFormspreePayload();
+  const formData = new FormData();
+  Object.entries(payload).forEach(([key, value]) => formData.append(key, value));
+
+  try {
+    const response = await fetch(FORMSPREE_ENDPOINT, {
+      method:"POST",
+      body:formData,
+      headers:{"Accept":"application/json"}
+    });
+
+    if (!response.ok) {
+      let message = `Formspree gönderimi başarısız oldu (${response.status}).`;
+      try {
+        const data = await response.json();
+        const errors = Array.isArray(data.errors) ? data.errors.map(item => item.message).filter(Boolean) : [];
+        if (errors.length) message = errors.join(" ");
+      } catch {}
+      throw new Error(message);
+    }
+
+    updateEmailReport(
+      "sent",
+      "Sonuç e-postaya gönderildi",
+      `Metin ${selectedText.id} sonucu Formspree tarafından başarıyla kabul edildi.`,
+      true
+    );
+  } catch (error) {
+    // Yerel HTML önizlemelerinde fetch isteği engellenirse klasik form gönderimini dener.
+    if (error instanceof TypeError) {
+      try {
+        submitWithHiddenForm(payload);
+        updateEmailReport(
+          "fallback",
+          "E-posta gönderimi başlatıldı",
+          "Tarayıcı, sonucu Formspree’ye klasik form yöntemiyle gönderdi. İnternet bağlantısı varsa e-posta kısa süre içinde ulaşacaktır.",
+          true
+        );
+      } catch {
+        updateEmailReport(
+          "error",
+          "Sonuç gönderilemedi",
+          "İnternet bağlantısını kontrol edip “Tekrar gönder” düğmesine basın.",
+          true
+        );
+      }
+    } else {
+      updateEmailReport(
+        "error",
+        "Sonuç gönderilemedi",
+        error.message || "Formspree gönderiminde bir hata oluştu. Tekrar deneyin.",
+        true
+      );
+    }
+  } finally {
+    emailSending = false;
+  }
+}
+
+function formatDuration(seconds) {
+  const m=Math.floor(seconds/60), s=seconds%60;
+  return `${m} dk ${s} sn`;
+}
+function toast(message) {
+  $("toast").textContent=message;
+  $("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"),1800);
+}
+
+$("searchInput").addEventListener("input", e => renderTextCards(e.target.value));
+$("randomButton").addEventListener("click", () => prepareExam(TEXTS[Math.floor(Math.random()*TEXTS.length)].id));
+$("startButton").addEventListener("click", startExam);
+$("finishButton").addEventListener("click", requestManualFinish);
+$("finishTopButton").addEventListener("click", requestManualFinish);
+$("backButton").addEventListener("click", () => {
+  if(startedAt && !examFinished && $("typingArea").value.trim() && !confirm("Devam eden denemeden çıkmak istediğinize emin misiniz?")) return;
+  clearInterval(timerId); renderTextCards($("searchInput").value); showScreen("home");
+});
+$("retryButton").addEventListener("click", () => prepareExam(selectedText.id));
+$("chooseAnotherButton").addEventListener("click", () => {renderTextCards(); showScreen("home");});
+$("resendEmailButton").addEventListener("click", sendResultsToEmail);
+$("typingArea").addEventListener("input", e => {
+  $("liveWords").textContent = `${tokenize(e.target.value).length} kelime yazıldı`;
+  renderLiveSource(e.target.value);
+});
+$("typingArea").addEventListener("paste", e => { e.preventDefault(); toast("Sınav benzetimi için yapıştırma kapalıdır."); });
+$("typingArea").addEventListener("drop", e => { e.preventDefault(); toast("Sürükleyip bırakma kapalıdır."); });
+window.addEventListener("beforeunload", e => { if(startedAt && !examFinished) { e.preventDefault(); e.returnValue=""; } });
+
+renderTextCards();
+</script>
+</body>
+</html>
